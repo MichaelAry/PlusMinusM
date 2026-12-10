@@ -65,6 +65,9 @@ if(BUILD_TESTING)
         add_test(NAME complex_dynamics_smoke COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/smoke_complex_dynamics.py" $<TARGET_FILE:plusminus_runner>)
         set_tests_properties(complex_dynamics_smoke PROPERTIES TIMEOUT 180)
+        add_test(NAME mandelbrot_deep_zoom_smoke COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/smoke_mandelbrot_deep_zoom.py" $<TARGET_FILE:plusminus_runner>)
+        set_tests_properties(mandelbrot_deep_zoom_smoke PROPERTIES TIMEOUT 300)
         set(PM_GENERATED_NATIVE "${CMAKE_CURRENT_BINARY_DIR}/generated-native")
         set(PM_TEST_GROUPS arithmetic control_flow bytecode arrays builtins concurrency functions)
         set(PM_WRAPPERS)

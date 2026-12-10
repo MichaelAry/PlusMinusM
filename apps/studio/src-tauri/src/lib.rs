@@ -14,6 +14,7 @@ mod mandelbrot;
 mod mandelbrot_tiles;
 mod mandelbrot_advanced;
 mod complex_dynamics;
+mod deep_zoom;
 
 use std::{path::PathBuf, sync::{Mutex,atomic::{AtomicBool,Ordering}}};
 use serde_json::Value;
@@ -349,6 +350,7 @@ pub fn run() {
             mandelbrot_advanced::render_mandelbrot_advanced, mandelbrot_advanced::save_mandelbrot_png,
             mandelbrot_advanced::mandelbrot_advanced_source,
             complex_dynamics::run_complex_dynamics, complex_dynamics::complex_dynamics_source, complex_dynamics::save_dynamics_csv,
+            deep_zoom::render_deep_zoom, deep_zoom::deep_zoom_source,
             open_source, save_source, create_source, engine_status,
             native_test_status,
             native_tests::list_native_tests, native_tests::start_native_suite,

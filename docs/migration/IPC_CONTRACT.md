@@ -162,3 +162,7 @@ is independent of the native runner's drawing events.
 ### Complex dynamics research
 
 `run_complex_dynamics({request:{job_id,experiment},channel})` accepts a validated tagged experiment (orbit, julia, bifurcation, cycle, center). Existing native process slots and task registry own the bounded work and cancellation. Progress Channel sends {job_id,done,total}; final result includes bounded sorted parts {bounds:{plane,x,y,width,height},stride,values}, job ID and timing. Julia uses the native generic raster protocol; other experiments use generic numeric series. `complex_dynamics_source()` returns embedded PM; `save_dynamics_csv({kind,rows})` validates numeric rows and opens a native CSV save dialog. [Details](../COMPLEX_DYNAMICS_RESEARCH_LAB.md).
+
+### Deep zoom
+
+`render_deep_zoom({request,channel})` validates exact decimal strings, precision, dimensions, iteration/worker budget and switches. PM reference stride 4 and tile stride 6 use existing bounded series transport. Channel messages carry job ID, done/total, and a tile part with bounds, numeric fields and differential counters. Final reply includes authoritative tile replay, shared reference length and timings. `deep_zoom_source()` returns embedded canonical PM. No additional generic filesystem capability. [Details](../DEEP_ZOOM_ENGINE.md).

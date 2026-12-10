@@ -1,3 +1,4 @@
+import type { DeepRequest, DeepProgress, DeepResult } from "./deepZoom";
 import type { Experiment, ResearchResult, ResearchProgress, CsvKind } from "./dynamics";
 import { invoke, type Channel } from "@tauri-apps/api/core";
 import type { Document, RunMode, RunResponse, TreeEntry } from "./contracts";
@@ -18,6 +19,8 @@ export const native = {
   renderMandelbrotAdvanced: (request: AdvancedRequest, channel: Channel<AdvancedMessage>) => invoke<AdvancedStats>("render_mandelbrot_advanced", {request,channel}),
   saveMandelbrotPng: (data:string) => invoke<string|null>("save_mandelbrot_png",{data}),
   runComplexDynamics: (job_id:string,experiment:Experiment,channel:Channel<ResearchProgress>) => invoke<ResearchResult>("run_complex_dynamics",{request:{job_id,experiment},channel}),
+  renderDeepZoom: (job_id:string,request:DeepRequest,channel:Channel<DeepProgress>) => invoke<DeepResult>("render_deep_zoom",{request:{...request,job_id},channel}),
+  deepZoomSource: () => invoke<string>("deep_zoom_source"),
   complexDynamicsSource: () => invoke<string>("complex_dynamics_source"),
   saveDynamicsCsv: (kind:CsvKind,rows:number[][]) => invoke<string|null>("save_dynamics_csv",{kind,rows}),
   mandelbrotAdvancedSource: () => invoke<string>("mandelbrot_advanced_source"),
