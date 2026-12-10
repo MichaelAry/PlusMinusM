@@ -130,3 +130,7 @@ From Mandelbrot Explorer select **Advanced rendering**. Configure the mathematic
 ### Complex Dynamics Research Lab
 
 From Mandelbrot Explorer select **Research lab**. The five experiments and their finite numerical interpretations are described in [Complex Dynamics Research Lab](../../docs/COMPLEX_DYNAMICS_RESEARCH_LAB.md).
+
+### Deep Zoom Engine
+
+From Mandelbrot Explorer select **Deep zoom**. Exact decimal input and bounded precision controls support experimental deep zoom down to pixel scale 1e-100; uncertain samples remain explicit. See [Deep Zoom Engine](../../docs/DEEP_ZOOM_ENGINE.md).

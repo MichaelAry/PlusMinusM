@@ -12,3 +12,5 @@
 - [Advanced Mandelbrot Rendering](../ADVANCED_MANDELBROT_RENDERING.md): separate PM scientific field kernel, bounded channel streaming, linear-RGB supersampling, local palette/lighting, native dialog PNG export. Fast scalar path retained.
 
 - [Complex Dynamics Research Lab](../COMPLEX_DYNAMICS_RESEARCH_LAB.md): canonical PM orbit/Julia/bifurcation/Newton kernels, bounded shared native scheduling, synchronized graphs and numeric CSV. No changes to Studio 4 or generic VM instructions.
+
+- [Deep Zoom Engine](../DEEP_ZOOM_ENGINE.md): fixed decimal limb arithmetic in PM, shared/tile-local reference, guarded perturbation, quadratic prefix, two-step BLA, direct fallback and differential verification; exact BigInt navigation only in UI.

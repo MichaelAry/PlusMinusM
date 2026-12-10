@@ -44,3 +44,7 @@ Open **Advanced rendering** from the Explorer toolbar for smooth escape, distanc
 ## Complex Dynamics Research Lab
 
 Open **Research lab** with an optional selected c. Inspect orbit sensitivity, finite-time stability and residuals, compare filled Julia sets, explore real bifurcations, refine periodic cycles and component center candidates, export numerical CSV. [Research guide](COMPLEX_DYNAMICS_RESEARCH_LAB.md).
+
+## Deep Zoom Engine
+
+Open **Deep zoom** for exact decimal coordinates, bounded 32–128 decimal fixed-point arithmetic, reference perturbation, quadratic series and two-step BLA, tile-local reference, direct fallback, numerical diagnostics and differential verification. [Deep zoom guide](DEEP_ZOOM_ENGINE.md).
