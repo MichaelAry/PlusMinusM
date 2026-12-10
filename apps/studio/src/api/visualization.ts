@@ -7,3 +7,25 @@ export interface VisualizationRequest {
   center_re: number; center_im: number; pixel_scale: number; max_iter: number;
   selected_re: number; selected_im: number;
 }
+
+export interface TileRenderOptions {
+  workers: number; tile_size: number;
+  analytic: boolean; periodic: boolean; symmetry: boolean; cache: boolean; resume: boolean;
+  focus_x: number; focus_y: number;
+}
+export interface TileRenderRequest extends TileRenderOptions { viewport: VisualizationRequest }
+export interface TileBounds { x: number; y: number; width: number; height: number }
+export interface RenderStats {
+  tiles_total: number; tiles_done: number; worker_limit: number;
+  pixels_computed: number; pixels_resumed: number; pixels_reused: number; pixels_mirrored: number;
+  escaped: number; unresolved: number; analytic: number; periodic: number;
+  iterations: number; baseline_iterations: number; cache_bytes: number;
+  wall_ms: number; compile_ms_sum: number; vm_ms_sum: number;
+}
+export interface TileUpdate {
+  job_id: string; tile: TileBounds; mirror: boolean; worker: number;
+  origin: "fresh" | "resume" | "exact";
+  values: number[]; classes: number[]; steps: number[];
+  wall_ms: number; progress: RenderStats;
+}
+export interface TileRenderResult { job_id: string; tiles: TileUpdate[]; stats: RenderStats }

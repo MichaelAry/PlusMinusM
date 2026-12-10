@@ -150,3 +150,7 @@ is independent of the native runner's drawing events.
 ## Mandelbrot Explorer
 
 `render_mandelbrot({request:{job_id,mode,width,height,center_re,center_im,pixel_scale,max_iter,selected_re,selected_im}})` returns the normal RunResponse. Mode is `raster` or `orbit`. The command validates structured parameters and sidecar fingerprint, registers with TaskRegistry, invokes the same one-shot runner, validates the result and does not persist interactive jobs to history. `mandelbrot_source()` returns the canonical embedded `.pm` text. `cancel_run` remains shared. The optional report fields `raster` (version, width, height, format `u16-le`, encoding `base64`, data) and `series` (version, stride, values) are null or absent in legacy runs. See [Mandelbrot Explorer](../MANDELBROT_EXPLORER.md). No new shell or filesystem capability.
+
+### High Performance Mandelbrot tile protocol
+
+`render_mandelbrot_tiles({request:{viewport,workers,tile_size,analytic,periodic,symmetry,cache,resume,focus_x,focus_y}})` accepts the existing raster viewport request and bounded controls. One parent task ID, bounded isolated runner children, cancellation via cancel_run. PM mode 3 returns a stride-5 state series; the host emits `mandelbrot-tile-v1` with validated rectangle and diagnostics and returns an authoritative replay plus stats. `clear_mandelbrot_cache()` clears the bounded in-memory cache and advances its generation. No change to generic runner limits or Qt adapter. [Details](../HIGH_PERFORMANCE_MANDELBROT.md).

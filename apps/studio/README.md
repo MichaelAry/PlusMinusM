@@ -108,7 +108,7 @@ save your changes to a different path. [Shared examples and controls](../../docs
 
 ### Mandelbrot Explorer
 
-Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. The canonical PlusMinus source, raster palette, camera, selected orbit, and playback are described in the [Explorer guide](../../docs/MANDELBROT_EXPLORER.md). Studio 4 remains the default launcher.
+Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. The canonical PlusMinus source, raster palette, camera, selected orbit, and playback are described in the [Explorer guide](../../docs/MANDELBROT_EXPLORER.md). Expand **Performance** to configure bounded tile workers, iteration continuation, exact cache, symmetry and diagnostic maps; see [High Performance Mandelbrot](../../docs/HIGH_PERFORMANCE_MANDELBROT.md). Studio 4 remains the default launcher.
 
 ## Local data and limits
 
