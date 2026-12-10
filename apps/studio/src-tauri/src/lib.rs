@@ -13,6 +13,7 @@ mod plot_files;
 mod mandelbrot;
 mod mandelbrot_tiles;
 mod mandelbrot_advanced;
+mod complex_dynamics;
 
 use std::{path::PathBuf, sync::{Mutex,atomic::{AtomicBool,Ordering}}};
 use serde_json::Value;
@@ -347,6 +348,7 @@ pub fn run() {
             mandelbrot_tiles::render_mandelbrot_tiles, mandelbrot_tiles::clear_mandelbrot_cache,
             mandelbrot_advanced::render_mandelbrot_advanced, mandelbrot_advanced::save_mandelbrot_png,
             mandelbrot_advanced::mandelbrot_advanced_source,
+            complex_dynamics::run_complex_dynamics, complex_dynamics::complex_dynamics_source, complex_dynamics::save_dynamics_csv,
             open_source, save_source, create_source, engine_status,
             native_test_status,
             native_tests::list_native_tests, native_tests::start_native_suite,

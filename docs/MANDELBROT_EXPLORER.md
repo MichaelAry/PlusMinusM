@@ -40,3 +40,7 @@ Native tests cover snapshots, clear/reset, validation and real .pm cases c=0,1,2
 ## Advanced rendering
 
 Open **Advanced rendering** from the Explorer toolbar for smooth escape, distance estimation, orbit traps, period colors, relief, subpixel antialiasing, custom gradient editing and full-resolution PNG export. [Advanced Mandelbrot Rendering guide](ADVANCED_MANDELBROT_RENDERING.md).
+
+## Complex Dynamics Research Lab
+
+Open **Research lab** with an optional selected c. Inspect orbit sensitivity, finite-time stability and residuals, compare filled Julia sets, explore real bifurcations, refine periodic cycles and component center candidates, export numerical CSV. [Research guide](COMPLEX_DYNAMICS_RESEARCH_LAB.md).

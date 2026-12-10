@@ -10,3 +10,5 @@
 - [High Performance Mandelbrot](../HIGH_PERFORMANCE_MANDELBROT.md): bounded independent native tile processes, exact coordinate-key LRU, PM continuation and Brent detection, progressive event/replay, diagnostics. No VM-wide optimization or change to Studio 4.
 
 - [Advanced Mandelbrot Rendering](../ADVANCED_MANDELBROT_RENDERING.md): separate PM scientific field kernel, bounded channel streaming, linear-RGB supersampling, local palette/lighting, native dialog PNG export. Fast scalar path retained.
+
+- [Complex Dynamics Research Lab](../COMPLEX_DYNAMICS_RESEARCH_LAB.md): canonical PM orbit/Julia/bifurcation/Newton kernels, bounded shared native scheduling, synchronized graphs and numeric CSV. No changes to Studio 4 or generic VM instructions.
