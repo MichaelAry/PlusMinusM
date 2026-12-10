@@ -47,7 +47,7 @@ Raster: emit_frame(width,height,array), version 1, dimensions 1..4096, макс�
 
 ## 3. Native test CLI
 
-plusminus_native_tests --list / --run Class.Method / --suite quick|full. JSON Lines, а не одноразовый runner JSON; --run проверяется по exact ID, status PASS и exit 0. Registry generated из исходных TEST_METHOD, 225 методов. Список и suite flags — авторитетны для discovery. [CMake](../../CMakeLists.txt), [portable adapter](../../tests/portable/main.cpp), [generator](../../tools/generate_native_tests.py). Не считать число CTest targets числом нативных методов; smoke и standalone suites отдельные.
+plusminus_native_tests --list / --run Class.Method / --suite quick|full. JSON Lines, а не одноразовый runner JSON; --run проверяется по exact ID, status PASS и exit 0. Registry generated из исходных TEST_METHOD, 401 методов (225 исходных и 176 контрактных). Список и suite flags — авторитетны для discovery. [CMake](../../CMakeLists.txt), [portable adapter](../../tests/portable/main.cpp), [generator](../../tools/generate_native_tests.py). Не считать число CTest targets числом нативных методов; smoke и standalone suites отдельные.
 
 ## 4. Tauri IPC
 

@@ -7,6 +7,7 @@ This page is a short automatically updated session index. Put durable findings i
 
 | Session | ID | Status | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Expanded test coverage](sessions/2026/12/20261211-expanded-test-coverage-session.md) | `20261211-expanded-test-coverage-session` | in_progress | 2026-12-11 |
 | [Technical documentation integration](sessions/2026/12/20261211-technical-documentation-session.md) | `20261211-technical-documentation-session` | in_progress | 2026-12-11 |
 | [Core VM integration](sessions/2026/12/20261211-core-vm-integration.md) | `20261211-core-vm-integration` | in_progress | 2026-12-11 |
 | [Deep Zoom integration](sessions/2026/12/20261211-deep-zoom-integration.md) | `20261211-deep-zoom-integration` | in_progress | 2026-12-11 |

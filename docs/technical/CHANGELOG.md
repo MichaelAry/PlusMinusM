@@ -36,3 +36,10 @@ Generic raster/series builtins and wire, interactive raster/orbit, local LUT and
 ## Earlier milestones
 
 PR #26 Math complex arithmetic and thread-tagged plot; [drawing protocol](../PLOT_PROTOCOL.md). Studio 5 migration PR #21–#23 and subsequent parity; [historical parity ledger](../migration/FEATURE_PARITY.md), [cutover gate](../migration/PRE_CUTOVER_VERIFICATION.md). This is an index, not retrospective proof of current test outcomes. Historical agent decisions and records: [agent INDEX](../agent/INDEX.md).
+
+## 2026-12-11 — Expanded contract tests
+
+- Added 176 separately registered C++ language, Math, VM, graphics and scientific contract tests; preserved 225 original IDs. New total 401. Updated CMake/generator, smoke/isolation/package checks and Test Lab manifest documentation. No production language semantics changed.
+- Added separate Studio frontend Test Lab selection tests. Native GUI discovery is via existing sidecar, not an assertion that frontend tests are native C++ tests. Verification: NOT RUN; see [VERIFICATION](VERIFICATION.md) and [coverage](../../tests/README.md).
+
+- Added 71 shared bounded application self-checks and a separate runnable Studio 5 Test Lab section; same cases under Vitest. In-process results are ephemeral and distinct from native results. Vite dev access limited to the explicit tests/studio directory in addition to its workspace. NOT RUN.

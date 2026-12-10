@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { parity, freshJobId, type NativeCase, type NativeResult, type NativeEvent, type SessionDiff } from "../../api/parity";
 
-type Selection = "quick" | "full" | "selected" | "filtered" | "failed";
+import { visibleTests, selectTests, type Selection } from "./testSelection";
+import { StudioChecksPanel } from "./StudioChecksPanel";
 
 export function TestLab() {
   const [tests, setTests] = useState<NativeCase[]>([]);
@@ -75,13 +76,7 @@ export function TestLab() {
   },[]);
 
   const groups = useMemo(() => ["All groups", ...new Set(tests.map(t => t.group))], [tests]);
-  const visible = useMemo(() => tests.filter(t => {
-    const record = results[t.id];
-    return (group === "All groups" || t.group === group)
-      && (filter === "all" || (filter === "failed" ? (record && record.status !== "PASS") :
-        filter === "not_run" ? !record : record?.status === filter))
-      && (t.id.toLowerCase().includes(search.toLowerCase()) || t.source.toLowerCase().includes(search.toLowerCase()));
-  }), [tests, group, filter, results, search]);
+  const visible = useMemo(() => visibleTests(tests, results, group, filter, search), [tests, group, filter, results, search]);
   const virtualizer = useVirtualizer({
     count: visible.length, getScrollElement: () => scrollRef.current,
     estimateSize: () => 39, overscan: 8,
@@ -91,11 +86,7 @@ export function TestLab() {
 
   const run = useCallback(async (selection: Selection) => {
     if (jobRef.current) return;
-    const chosen = selection === "full" ? tests
-      : selection === "quick" ? tests.filter(t => !t.slow)
-      : selection === "selected" ? tests.filter(t => t.id === selected)
-      : selection === "failed" ? tests.filter(t => results[t.id] && results[t.id].status !== "PASS")
-      : visible;
+    const chosen = selectTests(tests, results, visible, selected, selection);
     if (!chosen.length) { setError("No native tests match this selection"); return; }
     const job = freshJobId();
     jobRef.current = job; setRunning(job);
@@ -136,6 +127,7 @@ export function TestLab() {
       <p>Independent C++ process for each test; status and output from the native runner.</p></div>
       <strong>{tests.length} DISCOVERED</strong>
     </header>
+    <StudioChecksPanel/>
     <div className="lab-actions">
       <button onClick={() => void refresh()} disabled={!!running}>Discover</button>
       <button onClick={() => void run("quick")} disabled={!!running}>Quick</button>

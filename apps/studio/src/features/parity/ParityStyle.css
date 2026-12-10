@@ -46,3 +46,5 @@
 .notebook-output{margin-top:10px;background:#171c20;padding:10px;max-height:230px;overflow:auto}
 .notebook-preview{cursor:pointer;padding:12px;max-height:90px;overflow:hidden;background:#161c20;color:#b7c2cb}
 @media(max-width:1100px){.lab-two-col{grid-template-columns:1fr}.lab-page{padding:16px}.lab-filters{flex-wrap:wrap}}
+
+.studio-self-checks{margin-bottom:18px}.studio-self-checks>summary{cursor:pointer;font-weight:600;padding:8px 0}.studio-self-checks[open]>summary{margin-bottom:10px}.studio-self-checks .lab-table{height:240px}

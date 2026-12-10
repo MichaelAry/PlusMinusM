@@ -88,3 +88,7 @@ Studio 5 использует ~/.plusminus/studio-v5.db, исходный studio
 ## 7. Что требуется при изменениях
 
 Изменили тип данных/команду: обновить Rust serde, регистрацию lib.rs, соответствующий TS DTO/invoke, presentation/negative paths, IPC docs. Изменили язык: проверить обе IDE (completion, syntax highlighter, internals anchors, CFG/trace, native parity). Изменили файл/хранилище: определить версию, limits, atomic save/conflict/reopen/migration, данные пользователя. Изменили UI: документировать панель, путь вызова, состояние empty/running/error/cancel, keyboard/focus, ограничения и способ ручной приёмки. Не менять default launcher до выполнения [cutover checklist](../migration/PRE_CUTOVER_VERIFICATION.md).
+
+### Expanded Test Lab manifest
+
+The native binary lists 401 methods, including 176 additional contract methods. Groups and source anchors are generated from the same C++ TEST_METHOD declarations; the existing full/quick/selected/filtered/failed selection and history flows are reused. The total is below the 500-case request limit. A separate Studio application self-checks panel executes 71 bounded frontend contract checks in the current WebView; the same cases are exercised via Vitest. The native CLI and history remain independent. React DOM, Cargo, and actual GUI/OS integration suites remain separate. Installed GUI acceptance: NOT RUN. See [tests](../../tests/README.md).

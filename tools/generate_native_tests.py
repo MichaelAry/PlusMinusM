@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-GROUPS = ("arithmetic","control_flow","bytecode","arrays","builtins","concurrency","functions")
+GROUPS = ("arithmetic","control_flow","bytecode","arrays","builtins","concurrency","functions","language_contract","math_contract","vm_contract","graphics_contract","scientific_contract")
 
 def discover(text):
     result = []
@@ -41,8 +41,8 @@ def generate(root, destination):
         lines.extend(['    return true;', '}();', '}'])
         (destination / (group + '_tests_registration.cpp')).write_text(
             '\n'.join(lines) + '\n', encoding='utf-8')
-    if count != 225:
-        raise RuntimeError(f'Expected 225 tests, found {count}')
+    if count != 401:
+        raise RuntimeError(f'Expected 401 tests, found {count}')
     print(f'Generated {count} tests')
 
 if __name__ == '__main__':
