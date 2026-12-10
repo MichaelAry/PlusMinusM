@@ -134,3 +134,7 @@ From Mandelbrot Explorer select **Research lab**. The five experiments and their
 ### Deep Zoom Engine
 
 From Mandelbrot Explorer select **Deep zoom**. Exact decimal input and bounded precision controls support experimental deep zoom down to pixel scale 1e-100; uncertain samples remain explicit. See [Deep Zoom Engine](../../docs/DEEP_ZOOM_ENGINE.md).
+
+## Technical reference
+
+[Studio architecture](../../docs/technical/STUDIO.md), [protocols](../../docs/technical/PROTOCOLS.md), [scientific engines](../../docs/technical/SCIENTIFIC.md), [verification and open issues](../../docs/technical/VERIFICATION.md). The [agent guide](../../docs/technical/AGENT_GUIDE.md) requires matching documentation updates for every change.

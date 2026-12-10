@@ -21,7 +21,7 @@ The GUI uses PySide6-Essentials and psutil.
 | `python launch.py --check` | Inspect Python, Qt, CMake, compiler and runner. |
 | `python launch.py --no-install` | Start using installed prerequisites. |
 | `python launch.py --build-only` | Build native targets without starting Qt. |
-| `python launch.py --test` | Build and run the five CLI regression checks in `ide/smoke_test.py`. |
+| `python launch.py --test` | Build and run the CLI regression checks in `ide/smoke_test.py`. |
 | `python launch.py --rebuild` | Force a fresh native build. |
 | `python launch.py --safe-mode` | Start with a clean in-memory window layout, software rendering and startup workers disabled. |
 
@@ -110,3 +110,7 @@ startup phase. If the log reaches `main: calling window.show()` without
 returning from `window.show()`, inspect the Windows Event Viewer Application
 Error entry for the faulting module and exception code. Record Python,
 PySide6 and Qt versions when reporting the failure.
+
+## Technical reference
+
+[Studio architecture](../docs/technical/STUDIO.md), [runner contract](../docs/technical/PROTOCOLS.md), [operations](../docs/technical/OPERATIONS.md) and [verification / known issues](../docs/technical/VERIFICATION.md). The language internals navigation anchors must follow C++ implementation changes.

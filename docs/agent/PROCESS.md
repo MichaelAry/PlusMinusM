@@ -24,6 +24,17 @@ Search titles/IDs before adding. Classify `idea`, `task`, `debt`, `risk`; assign
 
 Before a task: read STATE, active prompt and relevant pointers; establish acceptance criteria, identify dependencies and scope. If it corresponds to an item, link the prompt when starting implementation. During work: batch meaningful milestones, note blockers, capture relevant ideas/debt/risks separately without expanding scope. After work: close prompt with verified result or documented check limitation, then close linked item only if its own criteria are satisfied. If the task is planning-only, close the planning deliverable when complete without claiming the proposed implementation is done. Update durable docs only for actual changes. Do not create tests unless explicitly requested; run appropriate existing checks only.
 
+## Mandatory documentation gate
+
+Every implementation/configuration/refactor/bugfix/removal changes the relevant
+technical reference in the same diff/PR; document unchanged behavior and rationale
+for internal-only changes. See [AGENTS.md](../../AGENTS.md) and
+[agent guide](../technical/AGENT_GUIDE.md) for the documentation contract and
+Definition of Done. Update [technical changelog](../technical/CHANGELOG.md),
+link evidence to the task, and keep known failures/NOT RUN explicit. Do not mark
+done with missing or obsolete documentation. This rule does not authorize
+otherwise unrequested code/test/dependency or Git operations.
+
 ## Token economy
 
 Do not load all ideas, backlog, roadmap and archives for ordinary coding. Use `brief --area plan` only for planning; `process list --query ... --limit 10` for targeted discovery; read exact item/prompt only. Keep item titles short and bounded, avoid raw logs and duplicate specs, use links and IDs. No routine full audit, reprioritization, mass task generation, extra agents or scheduled work unless requested. If concurrent work, use one writer per item and coordinate Git/worktrees; local locks do not coordinate across machines/Windows vs WSL. Never commit or push solely to maintain this system.

@@ -7,6 +7,7 @@ This page is a short automatically updated session index. Put durable findings i
 
 | Session | ID | Status | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Technical documentation integration](sessions/2026/12/20261211-technical-documentation-session.md) | `20261211-technical-documentation-session` | in_progress | 2026-12-11 |
 | [Core VM integration](sessions/2026/12/20261211-core-vm-integration.md) | `20261211-core-vm-integration` | in_progress | 2026-12-11 |
 | [Deep Zoom integration](sessions/2026/12/20261211-deep-zoom-integration.md) | `20261211-deep-zoom-integration` | in_progress | 2026-12-11 |
 | [Complex dynamics integration](sessions/2026/12/20261211-complex-dynamics-integration.md) | `20261211-complex-dynamics-integration` | in_progress | 2026-12-11 |
@@ -24,3 +25,5 @@ This page is a short automatically updated session index. Put durable findings i
 ## Human-maintained handoff notes
 
 Studio 4 остаётся запуском по умолчанию. Приёмку Studio 5 ведите по [каноническому чек-листу](../migration/PRE_CUTOVER_VERIFICATION.md). Более широкую продуктовую аудиторию уточняйте, когда она станет существенной для решения.
+
+Техническая документация: [индекс](../technical/README.md), обязательное обновление в AGENTS.md. Известная регрессия после #32: Qt Math anchors не соответствуют enum dispatch; см. [verification ledger](../technical/VERIFICATION.md). Не считать merge доказательством приёмки.
