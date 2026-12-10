@@ -207,3 +207,7 @@ node scripts/stage-native.mjs --build-dir build/studio5 --target x86_64-unknown-
 и обновляет `source-fingerprint.json`. Qt-адаптер подставляет пустые
 данные рисования для старых runner'ов без поля `plot`. Studio 5 возвращает
 исходное поле в отчёте IPC, если оно есть. [Контракт IPC](migration/IPC_CONTRACT.md).
+
+## Scientific data snapshots (Studio 5)
+
+`emit_frame(width, height, values)` returns one row-major `u16-le` Base64 raster; `emit_series(stride, values)` returns one finite numeric series. Both accept arrays and return 0. Only the main VM thread may emit; synchronize producers before capture. The top-level `raster` and `series` are null when absent. Existing `plot` semantics, event limit and `clear()` are unchanged. See [Mandelbrot Explorer](MANDELBROT_EXPLORER.md) for validation, sizes, and the IPC contract.

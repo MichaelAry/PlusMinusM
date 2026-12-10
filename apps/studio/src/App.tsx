@@ -25,6 +25,7 @@ const NotebookLazy=lazy(()=>import("./features/parity/NotebookPanel").then(m=>({
 const LanguageLazy=lazy(()=>import("./features/parity/LanguagePanel").then(m=>({default:m.LanguagePanel})));
 const GitLazy=lazy(()=>import("./features/parity/GitPanel").then(m=>({default:m.GitPanel})));
 const PlotLazy=lazy(()=>import("./features/plot/PlotPanel").then(m=>({default:m.PlotPanel})));
+const MandelbrotLazy=lazy(()=>import("./features/mandelbrot/MandelbrotPanel").then(m=>({default:m.MandelbrotPanel})));
 const deferred=<Props extends object>(Component:LazyExoticComponent<(props:Props)=>ReactElement>)=>
   function DeferredPanel(props:Props){
     return <Suspense fallback={<div className="empty-state" role="status">Loading panel…</div>}>
@@ -35,6 +36,7 @@ const HistoryPanel=deferred(HistoryLazy),ProfilerPanel=deferred(ProfilerLazy);
 const ResourcePanel=deferred(ResourcesLazy),GraphPanel=deferred(GraphLazy);
 const NotebookPanel=deferred(NotebookLazy),LanguagePanel=deferred(LanguageLazy);
 const GitPanel=deferred(GitLazy),PlotPanel=deferred(PlotLazy);
+const MandelbrotPanel=deferred(MandelbrotLazy);
 import "./features/parity/ParityStyle.css";
 
 const MemoDockview=memo(({onReady}:{onReady:(event:DockviewReadyEvent)=>void})=>
@@ -42,14 +44,14 @@ const MemoDockview=memo(({onReady}:{onReady:(event:DockviewReadyEvent)=>void})=>
 const panels = {
   editor: EditorPane, results: OutputPane, tests: TestLab, sourcetests: SourceTestsPanel, history: HistoryPanel,
   profiler: ProfilerPanel, resources: ResourcePanel, graphs: GraphPanel, notebook: NotebookPanel,
-  language: LanguagePanel, git: GitPanel, plot: PlotPanel,
+  language: LanguagePanel, git: GitPanel, plot: PlotPanel, mandelbrot: MandelbrotPanel,
 };
 type PanelName = keyof typeof panels;
 const modes: RunMode[] = ["run","compile","profile","trace"];
 const panelTitles:Record<PanelName,string> = {
   editor:"Editor",results:"Results",tests:"Native Test Lab",sourcetests:"Source Tests",history:"History",
   profiler:"Profiler",resources:"Resources",graphs:"Compiler Explorer",notebook:"Notebooks",
-  language:"Language Internals",git:"Git Inspector",plot:"Plot Editor",
+  language:"Language Internals",git:"Git Inspector",plot:"Plot Editor",mandelbrot:"Mandelbrot Explorer",
 };
 const paletteCommands:{label:string;id:PanelName}[] = [
   {label:"Show code editor",id:"editor"},{label:"Open Native Test Lab",id:"tests"},
@@ -57,7 +59,7 @@ const paletteCommands:{label:string;id:PanelName}[] = [
   {label:"Open performance profiler",id:"profiler"},
   {label:"Open measured resource graphs",id:"resources"},
   {label:"Open compiler graphs",id:"graphs"},
-  {label:"Open Plot Editor",id:"plot"},
+  {label:"Open Plot Editor",id:"plot"},{label:"Open Mandelbrot Explorer",id:"mandelbrot"},
   {label:"Open isolated notebooks",id:"notebook"},
   {label:"Browse C++ language implementation",id:"language"},
   {label:"Open Git inspector",id:"git"},
@@ -150,7 +152,7 @@ export default function App() {
     }
     const reference=api.getPanel("source-editor");
     api.addPanel({id,component:name,title:panelTitles[name],
-      position:reference?{referencePanel:reference,direction:name==="tests"||name==="plot"?"right":"below"}:undefined});
+      position:reference?{referencePanel:reference,direction:name==="tests"||name==="plot"||name==="mandelbrot"?"right":"below"}:undefined});
   },[]);
   const openPlotFile=useCallback(async(path:string|null=null)=>{
     showPanel("plot");
@@ -359,9 +361,9 @@ export default function App() {
     </header>
     <div className="main-area">
       <aside className="activity-rail" aria-label="Workspace navigation">
-        {(["editor","tests","sourcetests","notebook","profiler","resources","graphs","history","language","git","plot"] as PanelName[]).map((n,i)=>
+        {(["editor","tests","sourcetests","notebook","profiler","resources","graphs","history","language","git","plot","mandelbrot"] as PanelName[]).map((n,i)=>
           <button key={n} title={panelTitles[n]} aria-label={panelTitles[n]} onClick={()=>showPanel(n)}>
-            {["⌘","✓","≡","▤","◫","▥","⌁","◷","✥","⑂","∿"][i]}</button>)}
+            {["⌘","✓","≡","▤","◫","▥","⌁","◷","✥","⑂","∿","◉"][i]}</button>)}
       </aside>
       <aside className="explorer">
         <div className="pane-label"><span>EXPLORER</span><button onClick={()=>void refresh()} disabled={!workspace}>↻</button></div>

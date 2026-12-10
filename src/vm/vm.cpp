@@ -19,6 +19,8 @@ double VM::run(const std::vector<Command>& program) {
     {
         std::lock_guard<std::mutex> lock(plotMutex);
         plotEvents.clear();
+        rasterFrame.reset();
+        numericSeries.reset();
         if (plotEvents.capacity() > plusminus::PlotEventLimit) plotEvents.shrink_to_fit();
     }
     plotThreadNext.store(0, std::memory_order_relaxed);

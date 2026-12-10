@@ -5,7 +5,9 @@ The compact task index below lists open tasks and recent completed tasks. Full s
 <!-- project-memory:auto:begin -->
 ## Active / blocked tasks
 
-_None._
+| Task | Status | Session | Updated (UTC) |
+| --- | --- | --- | --- |
+| [Mandelbrot Explorer](prompts/2026/12/20261210-mandelbrot-explorer.md) | in_progress | `20261210-mandelbrot-integration` | 2026-12-10 |
 
 ## Recently closed tasks
 

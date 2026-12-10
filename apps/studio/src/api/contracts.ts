@@ -1,3 +1,5 @@
+import type { RasterPayload, SeriesPayload } from "./visualization";
+
 export type RunMode = "run" | "compile" | "profile" | "trace";
 export type Metric = number | null;
 
@@ -35,6 +37,8 @@ export interface RunnerReport {
   trace: TraceEvent[];
   trace_truncated: boolean;
   metrics: RunnerMetrics;
+  raster?: RasterPayload | null;
+  series?: SeriesPayload | null;
 }
 
 export interface RunResponse {

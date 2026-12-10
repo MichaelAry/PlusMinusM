@@ -5,7 +5,9 @@ This page is a short automatically updated session index. Put durable findings i
 <!-- project-memory:auto:begin -->
 ## Active or blocked
 
-_None._
+| Session | ID | Status | Updated (UTC) |
+| --- | --- | --- | --- |
+| [Mandelbrot integration](sessions/2026/12/20261210-mandelbrot-integration.md) | `20261210-mandelbrot-integration` | in_progress | 2026-12-10 |
 
 ## Recently closed
 

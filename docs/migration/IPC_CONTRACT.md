@@ -146,3 +146,7 @@ Tauri's app config directory. Passing null clears the saved path.
 The file size limit is 2 MiB, with at most 16 series and 10,000 total data points.
 Formula previews run in a Web Worker. The [plot document format](../PLOT_EDITOR_PLAN.md)
 is independent of the native runner's drawing events.
+
+## Mandelbrot Explorer
+
+`render_mandelbrot({request:{job_id,mode,width,height,center_re,center_im,pixel_scale,max_iter,selected_re,selected_im}})` returns the normal RunResponse. Mode is `raster` or `orbit`. The command validates structured parameters and sidecar fingerprint, registers with TaskRegistry, invokes the same one-shot runner, validates the result and does not persist interactive jobs to history. `mandelbrot_source()` returns the canonical embedded `.pm` text. `cancel_run` remains shared. The optional report fields `raster` (version, width, height, format `u16-le`, encoding `base64`, data) and `series` (version, stride, values) are null or absent in legacy runs. See [Mandelbrot Explorer](../MANDELBROT_EXPLORER.md). No new shell or filesystem capability.

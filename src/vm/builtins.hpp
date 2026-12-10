@@ -2,6 +2,7 @@
 // Internal VM implementation detail: not part of PlusMinus's public API.
 #include "plusminus/bytecode.hpp"
 #include "plusminus/plot.hpp"
+#include "plusminus/raster.hpp"
 #include "plusminus/value.hpp"
 #include <atomic>
 #include <cstdint>
@@ -19,6 +20,9 @@ struct BuiltinContext {
     std::mutex* plotsMutex = nullptr;
     std::atomic<std::uint64_t>* droppedPlots = nullptr;
     std::uint64_t threadId = 0;
+    std::mutex* arraysMutex = nullptr;
+    std::optional<plusminus::RasterFrame>* raster = nullptr;
+    std::optional<plusminus::NumericSeries>* series = nullptr;
 };
 
 // Execute a built-in language function and mutate the VM value stack.
