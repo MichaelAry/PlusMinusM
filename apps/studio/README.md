@@ -126,3 +126,7 @@ Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. Th
 ### Advanced Mandelbrot rendering
 
 From Mandelbrot Explorer select **Advanced rendering**. Configure the mathematical fields and sample grid, switch six coloring modes without recomputation, edit gradients, view the canonical PM source, and export a complete PNG. See [Advanced Mandelbrot Rendering](../../docs/ADVANCED_MANDELBROT_RENDERING.md).
+
+### Complex Dynamics Research Lab
+
+From Mandelbrot Explorer select **Research lab**. The five experiments and their finite numerical interpretations are described in [Complex Dynamics Research Lab](../../docs/COMPLEX_DYNAMICS_RESEARCH_LAB.md).

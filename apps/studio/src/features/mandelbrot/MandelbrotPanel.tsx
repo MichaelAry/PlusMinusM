@@ -7,6 +7,7 @@ import { useTiledLane } from "./tileJobs";
 import { adaptiveLimit, diagnosticLayers, layerLabels, layerLegends, TileSurface, type DiagnosticLayer } from "./performance";
 import { PerformancePanel } from "./PerformancePanel";
 import { AdvancedRenderingPanel } from "./AdvancedRenderingPanel";
+import { ResearchLab } from "./ResearchLab";
 import { pan, resetView, resizeRaster, toComplex, toRaster, zoomAt, type ComplexPoint, type Viewport } from "./viewport";
 import { useJobLane } from "./jobs";
 import { drawOrbit, OrbitPanel, orbitRows, type OrbitRow } from "./OrbitPanel";
@@ -47,7 +48,7 @@ export function MandelbrotPanel() {
   const visual=useRef({palette,layer});visual.current={palette,layer};
   const focus=useRef({x:.5,y:.5});
   const [selected,setSelected]=useState<ComplexPoint|null>(null),[cursor,setCursor]=useState<ComplexPoint|null>(null),[rows,setRows]=useState<OrbitRow[]>(emptyOrbit),[index,setIndex]=useState(-1),[count,setCount]=useState(0),[playing,setPlaying]=useState(false);
-  const [advanced,setAdvanced]=useState(false);
+  const [advanced,setAdvanced]=useState(false),[research,setResearch]=useState(false);
   const [sidebar,setSidebar]=useState(true),[source,setSource]=useState(false),[revision,setRevision]=useState(0);
   const [dragView,setDragView]=useState<Viewport|null>(null);
   const rasterLane=useTiledLane(),orbitLane=useJobLane();
@@ -59,7 +60,7 @@ export function MandelbrotPanel() {
   const display=dragView??view;
 
   useEffect(()=>{
-    if(advanced)return;
+    if(advanced||research)return;
     const generation=++renderGeneration.current;
     let raf:number|null=null;
     let latest:RenderStats|null=null;
@@ -123,7 +124,7 @@ export function MandelbrotPanel() {
       if(raf!==null)cancelAnimationFrame(raf);
       rasterCancel();
     };
-  },[advanced,view,limit,revision,workers,tileSize,analytic,periodic,symmetry,cache,resume,preview,rasterSubmit,rasterCancel]);
+  },[advanced,research,view,limit,revision,workers,tileSize,analytic,periodic,symmetry,cache,resume,preview,rasterSubmit,rasterCancel]);
 
   // Palette and diagnostic changes touch only completed tile buffers.
   useEffect(()=>{
@@ -133,7 +134,7 @@ export function MandelbrotPanel() {
   },[palette,layer]);
   useEffect(()=>{
     setPlaying(false);setRows(emptyOrbit);setCount(0);setIndex(-1);
-    if(!selected){setOrbitStatus("");return;}
+    if(advanced||research||!selected){setOrbitStatus("");return;}
     setOrbitStatus("Computing orbit");
     // Orbit depends only on c and maxIter, not on camera or quality.
     void orbitSubmit(request("orbit",resetView(480,360),limit,selected),response=>{
@@ -141,7 +142,7 @@ export function MandelbrotPanel() {
       const data=orbitRows(response.report.series,limit);setRows(data);setCount(data.length);setOrbitStatus("Ready");
     },message=>setOrbitStatus("Error: "+message));
     return orbitCancel;
-  },[selected,limit,orbitSubmit,orbitCancel]);
+  },[advanced,research,selected,limit,orbitSubmit,orbitCancel]);
   useEffect(()=>{
     if(!playing)return;const timer=setInterval(()=>setCount(n=>Math.min(n+1,rows.length)),100);
     return()=>clearInterval(timer);
@@ -182,7 +183,7 @@ export function MandelbrotPanel() {
   useEffect(()=>{
     const el=canvas.current;if(!el)return;
     const ro=new ResizeObserver(()=>drawRef.current());ro.observe(el);return()=>ro.disconnect();
-  },[advanced]);
+  },[advanced,research]);
   const relative=useCallback((clientX:number,clientY:number,v:Viewport)=>{
     const rect=canvas.current?.getBoundingClientRect();if(!rect||rect.width<=0||rect.height<=0)return null;
     const f=fit(rect.width,rect.height,v);const x=(clientX-rect.left-f.x)/f.k,y=(clientY-rect.top-f.y)/f.k;
@@ -194,7 +195,7 @@ export function MandelbrotPanel() {
       const p=relative(e.clientX,e.clientY,view);if(!p)return;
       e.preventDefault();focus.current={x:p.x/view.width,y:p.y/view.height};const factor=e.deltaY<0?.8:1.25;setView(v=>zoomAt(v,factor,p.x/view.width*v.width,p.y/view.height*v.height));};
     el.addEventListener("wheel",wheel,{passive:false});return()=>el.removeEventListener("wheel",wheel);
-  },[advanced,view,relative]);
+  },[advanced,research,view,relative]);
   function zoom(factor:number){setView(v=>zoomAt(v,factor,v.width/2,v.height/2));}
   function reset(){setView(resetView(qualities[quality][0],qualities[quality][1]));}
   function releaseDrag(){const d=drag.current;drag.current=null;setDragView(null);if(d&&canvas.current?.hasPointerCapture(d.id))canvas.current.releasePointerCapture(d.id);}
@@ -220,6 +221,7 @@ export function MandelbrotPanel() {
     const dx=e.clientX-d.x,dy=e.clientY-d.y;
     if(Math.hypot(dx,dy)>4){const r=e.currentTarget.getBoundingClientRect();const f=fit(r.width,r.height,d.view);setView(dragPan(d.view,dx/f.k,dy/f.k));}
     else{const p=relative(e.clientX,e.clientY,d.view);if(p)setSelected(toComplex(d.view,p.x,p.y));}}
+  if(research)return <ResearchLab initialC={selected??{re:-0.75,im:0.1}} initialWorkers={workers} onClose={()=>setResearch(false)} onLocate={c=>{setSelected(c);setView(v=>({...v,centerRe:c.re,centerIm:c.im,pixelScale:Math.min(v.pixelScale,0.5/v.width)}));setResearch(false);}}/>;
   if(advanced)return <AdvancedRenderingPanel initialView={view} initialLimit={limit} initialWorkers={workers} onClose={()=>setAdvanced(false)}/>;
   return <div className="mb-panel">
     <header className="mb-toolbar"><strong>MANDELBROT EXPLORER</strong>
@@ -228,7 +230,7 @@ export function MandelbrotPanel() {
       <label>Iterations <input aria-label="Maximum iterations" type="number" min={32} max={1024} step={1} key={baseLimit} defaultValue={baseLimit} onBlur={e=>{const n=e.target.valueAsNumber;if(Number.isInteger(n)&&n>=32&&n<=1024)update({maxIter:n});else e.target.value=String(baseLimit);}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/></label>
       <select aria-label="Quality" value={quality} onChange={e=>{const q=e.target.value as Quality;const next=resizeRaster(view,qualities[q][0],qualities[q][1]);if(next.width===qualities[q][0]){update({quality:q});setView(next);}}}>{Object.entries(qualities).map(([q,[w,h]])=><option key={q} value={q}>{q} {w}×{h}</option>)}</select>
       <label>Layer <select aria-label="Diagnostic layer" value={layer} onChange={e=>setLayer(e.target.value as DiagnosticLayer)}>{diagnosticLayers.map(l=><option key={l} value={l}>{layerLabels[l]}</option>)}</select></label>
-      <button onClick={()=>setRevision(n=>n+1)}>Render</button><button onClick={cancel}>Cancel</button><button onClick={()=>setSource(true)}>Source</button><button onClick={()=>{cancel();setAdvanced(true);}}>Advanced rendering</button><button onClick={()=>setSidebar(s=>!s)}>{sidebar?"Hide orbit":"Show orbit"}</button>
+      <button onClick={()=>setRevision(n=>n+1)}>Render</button><button onClick={cancel}>Cancel</button><button onClick={()=>setSource(true)}>Source</button><button onClick={()=>{cancel();setAdvanced(true);}}>Advanced rendering</button><button onClick={()=>{cancel();setResearch(true);}}>Research lab</button><button onClick={()=>setSidebar(s=>!s)}>{sidebar?"Hide orbit":"Show orbit"}</button>
     </header>
     <PerformancePanel settings={settings} limit={limit} stats={progress} layer={layer} legend={layerLegends[layer]}
       paintMs={(partial??frame)?.paintMs??0} onClearCache={()=>{void native.clearMandelbrotCache().then(()=>setRevision(n=>n+1)).catch(e=>setStatus("Error: "+String(e)));}}/>

@@ -1,3 +1,4 @@
+import type { Experiment, ResearchResult, ResearchProgress, CsvKind } from "./dynamics";
 import { invoke, type Channel } from "@tauri-apps/api/core";
 import type { Document, RunMode, RunResponse, TreeEntry } from "./contracts";
 import type { VisualizationRequest, TileRenderRequest, TileRenderResult, AdvancedRequest, AdvancedStats, AdvancedMessage } from "./visualization";
@@ -16,6 +17,9 @@ export const native = {
   clearMandelbrotCache: () => invoke<void>("clear_mandelbrot_cache"),
   renderMandelbrotAdvanced: (request: AdvancedRequest, channel: Channel<AdvancedMessage>) => invoke<AdvancedStats>("render_mandelbrot_advanced", {request,channel}),
   saveMandelbrotPng: (data:string) => invoke<string|null>("save_mandelbrot_png",{data}),
+  runComplexDynamics: (job_id:string,experiment:Experiment,channel:Channel<ResearchProgress>) => invoke<ResearchResult>("run_complex_dynamics",{request:{job_id,experiment},channel}),
+  complexDynamicsSource: () => invoke<string>("complex_dynamics_source"),
+  saveDynamicsCsv: (kind:CsvKind,rows:number[][]) => invoke<string|null>("save_dynamics_csv",{kind,rows}),
   mandelbrotAdvancedSource: () => invoke<string>("mandelbrot_advanced_source"),
   mandelbrotSource: () => invoke<string>("mandelbrot_source"),
   cancelRun: (jobId: string) => invoke<boolean>("cancel_run", { jobId }),

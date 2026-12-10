@@ -158,3 +158,7 @@ is independent of the native runner's drawing events.
 ### Advanced Mandelbrot rendering
 
 `render_mandelbrot_advanced({request,channel})`: validates output geometry, ≤2.1M subpixel samples, float64 scale, iteration and trap parameters; the parent task runs bounded PM tiles via shared process slots. Ordered Channel messages are tagged `tile` (job ID, sample bounds, Base64 f32-le stride 5, progress) and `finished` (job ID, sample count, timing). The final result is statistics, not another full image. `mandelbrot_advanced_source()` returns the embedded PM. `save_mandelbrot_png({data})` validates bounded PNG Base64 and uses a native save dialog; no caller-provided path. See [guide](../ADVANCED_MANDELBROT_RENDERING.md).
+
+### Complex dynamics research
+
+`run_complex_dynamics({request:{job_id,experiment},channel})` accepts a validated tagged experiment (orbit, julia, bifurcation, cycle, center). Existing native process slots and task registry own the bounded work and cancellation. Progress Channel sends {job_id,done,total}; final result includes bounded sorted parts {bounds:{plane,x,y,width,height},stride,values}, job ID and timing. Julia uses the native generic raster protocol; other experiments use generic numeric series. `complex_dynamics_source()` returns embedded PM; `save_dynamics_csv({kind,rows})` validates numeric rows and opens a native CSV save dialog. [Details](../COMPLEX_DYNAMICS_RESEARCH_LAB.md).
