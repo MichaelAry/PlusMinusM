@@ -2,7 +2,7 @@ name: Studio 5 Tauri foundation (experimental)
 
 on:
   push:
-    branches: ['master']
+    branches: ['master', 'autonomous-dev']
     paths:
       - 'apps/studio/**'
       - 'scripts/stage-native.mjs'
