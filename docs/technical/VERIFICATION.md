@@ -19,7 +19,7 @@ Root CMake с BUILD_TESTING и Python регистрирует 9 CTest целе�
 - mandelbrot_deep_zoom_smoke — limb arithmetic, perturbation/series/BLA, Decimal oracle;
 - native_quick — portable adapter quick subset.
 
-225 original TEST_METHOD cases: arithmetic, arrays, builtins, bytecode, concurrency, control_flow, functions. Full suite и 225 individually isolated jobs — не одно и то же, выполнять применимый вариант. [CMakeLists](../../CMakeLists.txt), [tests/cpp](../../tests/cpp/), [portable](../../tests/portable/), [tools](../../tools/).
+225 original TEST_METHOD cases (retained; expanded manifest described below): arithmetic, arrays, builtins, bytecode, concurrency, control_flow, functions. Full suite и individually isolated jobs — не одно и то же, выполнять применимый вариант. [CMakeLists](../../CMakeLists.txt), [tests/cpp](../../tests/cpp/), [portable](../../tests/portable/), [tools](../../tools/).
 
 ~~~sh
 ctest --test-dir build/native -C Release --output-on-failure
@@ -81,3 +81,7 @@ Source baseline d7e133c00030c48a2f1beb486077c0f0798451e7; PR #32 head 77150e8187
 ## 7. Evidence record for any task
 
 Record: revision/branch/PR, date/platform, exact command or job URL, outcome (PASS/FAIL/NOT RUN), counts and failure reason, relevant artifact/source path, compatibility/limits and next action. Use one canonical durable record and link from task/changelog. No raw giant logs, invented metrics, fake test runs, copied old results as current or self-declared success based solely on code presence. For documentation-only changes validate relative paths/links, names, examples and consistency against code; label unexecuted examples illustrative.
+
+## 8. Expanded native contract suite
+
+401 discoverable methods (176 new, 225 preserved). New groups: `language_contract`, `math_contract`, `vm_contract`, `graphics_contract`, `scientific_contract`. See [coverage and limitations](../../tests/README.md). CMake generates real adapters with stable Class.Method IDs, and Studio 5 discovers them through the existing JSONL sidecar; no personal tests or history are overwritten. Exact manifest count checks updated for packaging and CI. Verification: NOT RUN (connector-only authoring; compilation, individual isolation, installed Windows/Linux Studio UI and full CI unverified). Existing evidence snapshot above is historical, not evidence for this change.

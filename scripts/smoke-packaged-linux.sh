@@ -19,8 +19,8 @@ import json, pathlib, sys
 report=json.loads(pathlib.Path(sys.argv[1]).read_text())
 assert report["ok"] and report["result"]=="0" and "0" in report["output"],report
 manifest=[json.loads(x) for x in pathlib.Path(sys.argv[2]).read_text().splitlines() if x.strip()]
-assert len(manifest)==225 and len({case["id"] for case in manifest})==225
-print("PASS: packaged sidecars execute unchanged VM and expose 225 tests")
+assert len(manifest)==401 and len({case["id"] for case in manifest})==401
+print("PASS: packaged sidecars execute unchanged VM and expose 401 tests")
 first=next(x["id"] for x in manifest if not x.get("slow"))
 pathlib.Path(sys.argv[1]).with_name("first-test-id.txt").write_text(first)
 PY

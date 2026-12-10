@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Exercise all 225 unmodified C++ test cases as independent OS processes.
+// Exercise all 401 registered C++ test cases as independent OS processes.
 // This supplements ctest's quick suite and verifies the --run JSONL contract.
 import {spawnSync} from "node:child_process";
 import {existsSync} from "node:fs";
@@ -23,9 +23,9 @@ function invoke(args,timeout) {
 const listing=invoke(["--list"],12_000);
 if(listing.status!==0)throw Error("Native manifest discovery failed: "+listing.stderr);
 const cases=listing.stdout.trim().split(/\r?\n/).filter(Boolean).map(x=>JSON.parse(x));
-if(cases.length!==225 || new Set(cases.map(x=>x.id)).size!==225 ||
+if(cases.length!==401 || new Set(cases.map(x=>x.id)).size!==401 ||
    cases.some(x=>x.type!=="test" || typeof x.slow!=="boolean"))
-  throw Error("Expected exactly 225 distinct, typed native test cases");
+  throw Error("Expected exactly 401 distinct, typed native test cases");
 const started=Date.now();
 const failures=[];
 let completed=0;
@@ -46,6 +46,6 @@ for(const test of cases){
 }
 if(failures.length){
   for(const f of failures)console.error("FAIL "+f.id+": "+f.detail);
-  throw Error(failures.length+" of 225 independent native test processes failed");
+  throw Error(failures.length+" of 401 independent native test processes failed");
 }
-console.log("PASS: 225 of 225 native tests in independent processes, each with an exact JSONL result");
+console.log("PASS: 401 of 401 native tests in independent processes, each with an exact JSONL result");

@@ -36,8 +36,8 @@ $manifestText = & $tests.FullName --list
 if ($LASTEXITCODE -ne 0) { throw "Packaged native test discovery failed" }
 $manifest = @($manifestText | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
 $ids = @($manifest | ForEach-Object { $_.id } | Select-Object -Unique)
-if ($manifest.Count -ne 225 -or $ids.Count -ne 225) {
-  throw "Expected 225 packaged native tests, got $($manifest.Count) rows / $($ids.Count) distinct IDs"
+if ($manifest.Count -ne 401 -or $ids.Count -ne 401) {
+  throw "Expected 401 packaged native tests, got $($manifest.Count) rows / $($ids.Count) distinct IDs"
 }
 $first = $manifest | Where-Object { -not $_.slow } | Select-Object -First 1
 if (-not $first) { throw "No fast native test available" }
@@ -48,4 +48,4 @@ if ($testResult.Count -ne 1 -or $testResult[0].type -ne "result" -or
     $testResult[0].id -ne $first.id -or $testResult[0].status -ne "PASS") {
   throw "Packaged native test returned unexpected JSONL"
 }
-Write-Host "PASS: Windows x64 MSI embeds executable runner and 225 test cases, with one isolated test round-trip."
+Write-Host "PASS: Windows x64 MSI embeds executable runner and 401 test cases, with one isolated test round-trip."

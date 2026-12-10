@@ -113,7 +113,7 @@ jobs:
       - name: Native C++ smoke and quick suite
         run: ctest --test-dir build/studio5 -C Release --output-on-failure
 
-      - name: Verify all 225 C++ tests in independent processes
+      - name: Verify all 401 C++ tests in independent processes
         run: node scripts/verify-native-isolation.mjs --build-dir build/studio5
 
       - name: Stage sidecars for Tauri

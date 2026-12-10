@@ -39,8 +39,7 @@ if(BUILD_TESTING)
     target_link_libraries(plusminus_core_smoke PRIVATE plusminus_core)
     add_test(NAME core_smoke COMMAND plusminus_core_smoke)
 
-    # Drawer/Math coverage is a standalone smoke test so the original 225
-    # generated TEST_METHOD adapters keep their documented count.
+    # Drawer/Math coverage is a standalone smoke test in addition to the generated TEST_METHOD adapters.
     add_executable(plusminus_drawer_smoke tests/cpp/drawer_smoke.cpp)
     target_link_libraries(plusminus_drawer_smoke PRIVATE plusminus_core)
     add_test(NAME drawer_smoke COMMAND plusminus_drawer_smoke)
@@ -69,7 +68,7 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/smoke_mandelbrot_deep_zoom.py" $<TARGET_FILE:plusminus_runner>)
         set_tests_properties(mandelbrot_deep_zoom_smoke PROPERTIES TIMEOUT 300)
         set(PM_GENERATED_NATIVE "${CMAKE_CURRENT_BINARY_DIR}/generated-native")
-        set(PM_TEST_GROUPS arithmetic control_flow bytecode arrays builtins concurrency functions)
+        set(PM_TEST_GROUPS arithmetic control_flow bytecode arrays builtins concurrency functions language_contract math_contract vm_contract graphics_contract scientific_contract)
         set(PM_WRAPPERS)
         set(PM_TEST_FILES)
         foreach(group IN LISTS PM_TEST_GROUPS)
@@ -81,7 +80,7 @@ if(BUILD_TESTING)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_native_tests.py"
                     "${CMAKE_CURRENT_SOURCE_DIR}" "${PM_GENERATED_NATIVE}"
             DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_native_tests.py" ${PM_TEST_FILES}
-            COMMENT "Registering 225 native PlusMinus tests"
+            COMMENT "Registering native PlusMinus tests"
             VERBATIM
         )
         add_executable(plusminus_native_tests tests/portable/main.cpp ${PM_WRAPPERS})
