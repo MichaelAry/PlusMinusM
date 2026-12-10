@@ -14,3 +14,5 @@
 - [Complex Dynamics Research Lab](../COMPLEX_DYNAMICS_RESEARCH_LAB.md): canonical PM orbit/Julia/bifurcation/Newton kernels, bounded shared native scheduling, synchronized graphs and numeric CSV. No changes to Studio 4 or generic VM instructions.
 
 - [Deep Zoom Engine](../DEEP_ZOOM_ENGINE.md): fixed decimal limb arithmetic in PM, shared/tile-local reference, guarded perturbation, quadratic prefix, two-step BLA, direct fallback and differential verification; exact BigInt navigation only in UI.
+
+- [Core VM optimization](../CORE_VM_OPTIMIZATION.md): prepared dense symbol/call resolution, dynamic binding restoration, scalar fast paths, alias-aware array stripes, structured thread groups and local profile counters. Public runner protocol and opcode set retained; explicit error/return semantics corrected.

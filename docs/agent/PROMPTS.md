@@ -7,6 +7,7 @@ The compact task index below lists open tasks and recent completed tasks. Full s
 
 | Task | Status | Session | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Core VM optimization](prompts/2026/12/20261211-core-vm-optimization.md) | in_progress | `20261211-core-vm-integration` | 2026-12-11 |
 | [Deep Zoom Engine](prompts/2026/12/20261211-deep-zoom-engine.md) | in_progress | `20261211-deep-zoom-integration` | 2026-12-11 |
 | [Complex Dynamics Research Lab](prompts/2026/12/20261211-complex-dynamics-research.md) | in_progress | `20261211-complex-dynamics-integration` | 2026-12-11 |
 | [Advanced Mandelbrot Rendering](prompts/2026/12/20261211-advanced-mandelbrot-rendering.md) | in_progress | `20261211-advanced-mandelbrot-integration` | 2026-12-11 |

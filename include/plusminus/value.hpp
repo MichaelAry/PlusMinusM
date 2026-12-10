@@ -20,11 +20,13 @@ struct Value {
     bool isArray() const { return arr != nullptr; }
     bool isString() const { return isStr; }
     bool isComplex() const { return isCplx; }
+    bool isReal() const { return !isStr && !isCplx && !arr; }
 
     Value() : num(0.0) {}
     Value(double v) : num(v) {}
-    Value(std::shared_ptr<std::vector<double>> a) : num(0.0), arr(a) {}
+    Value(std::shared_ptr<std::vector<double>> a) : num(0.0), arr(std::move(a)) {}
     Value(const std::string& s) : str(s), isStr(true) {}
+    Value(std::string&& s) : str(std::move(s)), isStr(true) {}
     Value(const std::complex<double>& value) : z(value), isCplx(true) {}
 
     double getNum() const { return isCplx ? z.real() : num; }
