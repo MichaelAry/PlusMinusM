@@ -1,3 +1,4 @@
+# Я ТУТ НЕМНОГО ПОВАЙБКОДИЛ, ПОЭТОМУ ВАМ УЖ ТОЧНО БУДЕТ, ЧЕМ ЗАНЯТЬСЯ
 # PlusMinus and PlusMinus Studio
 
 PlusMinus is a C++20 interpreter with a bytecode VM, concurrent execution,
