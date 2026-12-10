@@ -1,0 +1,38 @@
+# Техническая история изменений
+
+Append one entry for every code/config/infrastructure/docs change or coherent PR. Date, revision/PR, summary, paths and canonical doc, behavior/compatibility, actual verification and open risks. For minor changes a single line is sufficient. Keep newest entries first; link to old entries and archived prompt records rather than copy large specs.
+
+## 2026-12-11 — documentation baseline (this documentation change)
+
+- Added canonical technical index, language/bytecode/VM reference, Studio and protocol map, scientific algorithms, operations, verification ledger, agent documentation policy.
+- Source baseline master d7e133c00030c48a2f1beb486077c0f0798451e7, after #32. No changes to interpreter, Studio or automated tests. Existing feature-specific documents retained and cross-linked; stale references corrected where identified.
+- Source review and new relative link validation; no execution benchmark or installed GUI test performed as part of this documentation change. See [VERIFICATION](VERIFICATION.md) for observed #32 evidence and Qt anchor regression.
+- Agent requirement: documentation is mandatory in the same change; [AGENT_GUIDE](AGENT_GUIDE.md) contains checklist and template.
+
+## PR #32 — Core VM optimization
+
+PreparedInstruction, dense IDs, dynamic local slot restoration, real arithmetic fast path, pre-resolved 42 Math names, array lock striping, call frame isolation, structured child ownership/errors, numeric validation. Paths: include/plusminus, src/compiler, src/vm, tools/bench_vm.py, core-performance.yml. Public opcode set and runner schema preserved; return/lock/error behavior corrected. [Core guide](../CORE_VM_OPTIMIZATION.md), [language](LANGUAGE.md), [verification](VERIFICATION.md). Merged; actual desktop test failure and benchmark artifact noted separately.
+
+## PR #31 — Deep Zoom Engine
+
+Canonical fixed-point PM limbs 32–128 decimal places; guarded reference perturbation, quadratic prefix, two-step BLA, tile-local reference, direct fallback/verification, exact decimal navigation and diagnostic layers. Paths: examples/mandelbrot_deep_zoom.pm, deep_zoom.rs, DeepZoomPanel/deep* TS. [Guide](../DEEP_ZOOM_ENGINE.md). Merged; bounded experimental mode, not certified interval or unlimited precision. No current GUI completion claim.
+
+## PR #30 — Complex Dynamics Research Lab
+
+Orbit sensitivity and shifted finite-time stability, paired Julia, real bifurcations, damped Newton periodic cycles/center candidates, CSV and linked charts. Paths: examples/complex_dynamics_research.pm, complex_dynamics.rs, ResearchLab/ResearchPlots/research*. [Guide](../COMPLEX_DYNAMICS_RESEARCH_LAB.md). Merged; numerical candidates, not proofs.
+
+## PR #29 — Advanced Mandelbrot Rendering
+
+Scientific fields (smooth, distance, traps, period, relief), linear-RGB supersampling, gradients, bounded PNG, Channel transport. Paths: examples/mandelbrot_advanced.pm, mandelbrot_advanced.rs, AdvancedRenderingPanel/advanced*. [Guide](../ADVANCED_MANDELBROT_RENDERING.md). Merged; separate scalar and advanced state, no real-time promise.
+
+## PR #28 — High Performance Mandelbrot
+
+Cached squares, conservative analytic interior, exact machine Brent, isolated tile workers, symmetry, LRU continuation, diagnostics. Paths: examples/mandelbrot_interactive.pm, mandelbrot_tiles.rs, PerformancePanel/tileJobs/performance. [Guide](../HIGH_PERFORMANCE_MANDELBROT.md). Merged; finite semantics, measure actual speed.
+
+## PR #27 — Mandelbrot Explorer
+
+Generic raster/series builtins and wire, interactive raster/orbit, local LUT and camera, Studio 5 panel. Paths: raster.hpp, VM builtins, runner, mandelbrot.rs, MandelbrotPanel/OrbitPanel. [Guide](../MANDELBROT_EXPLORER.md). Merged; original vector example and Studio 4 retained.
+
+## Earlier milestones
+
+PR #26 Math complex arithmetic and thread-tagged plot; [drawing protocol](../PLOT_PROTOCOL.md). Studio 5 migration PR #21–#23 and subsequent parity; [historical parity ledger](../migration/FEATURE_PARITY.md), [cutover gate](../migration/PRE_CUTOVER_VERIFICATION.md). This is an index, not retrospective proof of current test outcomes. Historical agent decisions and records: [agent INDEX](../agent/INDEX.md).

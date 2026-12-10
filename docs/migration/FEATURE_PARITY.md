@@ -90,3 +90,11 @@ python scripts/check-qt-native-parity.py --build-dir build/studio5
 | Formula and point-table Plot Editor | PARTIAL | Qt and Tauri use the same `.pmplot` v1 fixtures. Qt smoke and Tauri model/file tests cover the format. Installed Tauri window interaction and round-trips need validation. [Plot Editor](../PLOT_EDITOR_PLAN.md) |
 
 Studio 4 remains the default pending installed desktop acceptance.
+
+## Current technical reference
+
+This ledger retains the original migration baseline and historical acceptance context.
+For current source architecture and #27–#32 additions see [technical index](../technical/README.md)
+and [scientific modules](../technical/SCIENTIFIC.md). For observed test failures,
+latest checked evidence and outstanding acceptance, see [verification ledger](../technical/VERIFICATION.md).
+Do not treat historical DONE entries as current full GUI acceptance.

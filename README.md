@@ -4,6 +4,15 @@ PlusMinus is a C++20 interpreter with a bytecode VM, concurrent execution,
 a math library and thread-tagged drawing. PlusMinus Studio provides a desktop
 editor, native C++ test lab, notebooks and execution analysis.
 
+## Technical documentation
+
+Start with the [complete technical reference](docs/technical/README.md):
+language, bytecode, C++ core, both Studio editions, protocols, scientific
+computing, build, verification and agent workflow. [AGENTS.md](AGENTS.md)
+requires documentation updates in the same change/PR. Consult the
+[verification ledger](docs/technical/VERIFICATION.md) for measured evidence
+and known regressions; merged implementation does not imply full acceptance.
+
 ## Choose a desktop launcher
 
 | Edition | Windows | Linux | macOS |
@@ -74,8 +83,9 @@ cmake --build build/native --config Release
 ctest --test-dir build/native -C Release --output-on-failure
 ```
 
-CTest runs `core_smoke`, `drawer_smoke` (math and drawing), and
-`native_quick` when Python 3 is available. Use the native test executable
+CTest registers nine current checks when Python 3 is available: core/drawer,
+raster transport/VM, four scientific runner smoke suites and native_quick.
+See the [verification matrix](docs/technical/VERIFICATION.md). Use the native test executable
 to list all 225 original test methods, run a specific ID, or opt into the
 full suite, including stress and benchmark cases.
 

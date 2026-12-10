@@ -2,6 +2,12 @@
 
 Read only relevant active files. Historical documents may exist; do not bulk-read them.
 
+For code work start from the [technical documentation index](../technical/README.md)
+and [agent development guide](../technical/AGENT_GUIDE.md). Read only relevant
+sections; the [verification ledger](../technical/VERIFICATION.md) distinguishes
+implementation from observed tests and known issues. Documentation changes are
+mandatory in the same PR as the code/config change.
+
 Task archives: `sessions/` and `prompts/`, created on demand.
 
 <!-- project-memory:profile:begin -->
