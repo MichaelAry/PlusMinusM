@@ -29,3 +29,16 @@ export interface TileUpdate {
   wall_ms: number; progress: RenderStats;
 }
 export interface TileRenderResult { job_id: string; tiles: TileUpdate[]; stats: RenderStats }
+
+export interface AdvancedRequest {
+  job_id:string; width:number; height:number; center_re:number; center_im:number;
+  pixel_scale:number; max_iter:number; samples:number; workers:number;
+  trap_kind:number; trap_re:number; trap_im:number; trap_radius:number;
+}
+export interface AdvancedChunk {
+  job_id:string; tile:TileBounds; data:string; done:number; total:number;
+}
+export interface AdvancedStats {
+  job_id:string; tiles:number; samples:number; wall_ms:number; vm_ms_sum:number; compile_ms_sum:number;
+}
+export type AdvancedMessage = {kind:"tile";chunk:AdvancedChunk} | {kind:"finished";stats:AdvancedStats};

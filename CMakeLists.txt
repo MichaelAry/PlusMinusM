@@ -59,6 +59,9 @@ if(BUILD_TESTING)
         add_test(NAME mandelbrot_runner_smoke COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/smoke_mandelbrot_runner.py" $<TARGET_FILE:plusminus_runner>)
         set_tests_properties(mandelbrot_runner_smoke PROPERTIES TIMEOUT 150)
+        add_test(NAME mandelbrot_advanced_smoke COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/smoke_mandelbrot_advanced.py" $<TARGET_FILE:plusminus_runner>)
+        set_tests_properties(mandelbrot_advanced_smoke PROPERTIES TIMEOUT 180)
         set(PM_GENERATED_NATIVE "${CMAKE_CURRENT_BINARY_DIR}/generated-native")
         set(PM_TEST_GROUPS arithmetic control_flow bytecode arrays builtins concurrency functions)
         set(PM_WRAPPERS)

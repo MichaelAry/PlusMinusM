@@ -154,3 +154,7 @@ is independent of the native runner's drawing events.
 ### High Performance Mandelbrot tile protocol
 
 `render_mandelbrot_tiles({request:{viewport,workers,tile_size,analytic,periodic,symmetry,cache,resume,focus_x,focus_y}})` accepts the existing raster viewport request and bounded controls. One parent task ID, bounded isolated runner children, cancellation via cancel_run. PM mode 3 returns a stride-5 state series; the host emits `mandelbrot-tile-v1` with validated rectangle and diagnostics and returns an authoritative replay plus stats. `clear_mandelbrot_cache()` clears the bounded in-memory cache and advances its generation. No change to generic runner limits or Qt adapter. [Details](../HIGH_PERFORMANCE_MANDELBROT.md).
+
+### Advanced Mandelbrot rendering
+
+`render_mandelbrot_advanced({request,channel})`: validates output geometry, ≤2.1M subpixel samples, float64 scale, iteration and trap parameters; the parent task runs bounded PM tiles via shared process slots. Ordered Channel messages are tagged `tile` (job ID, sample bounds, Base64 f32-le stride 5, progress) and `finished` (job ID, sample count, timing). The final result is statistics, not another full image. `mandelbrot_advanced_source()` returns the embedded PM. `save_mandelbrot_png({data})` validates bounded PNG Base64 and uses a native save dialog; no caller-provided path. See [guide](../ADVANCED_MANDELBROT_RENDERING.md).

@@ -1,6 +1,6 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, type Channel } from "@tauri-apps/api/core";
 import type { Document, RunMode, RunResponse, TreeEntry } from "./contracts";
-import type { VisualizationRequest, TileRenderRequest, TileRenderResult } from "./visualization";
+import type { VisualizationRequest, TileRenderRequest, TileRenderResult, AdvancedRequest, AdvancedStats, AdvancedMessage } from "./visualization";
 
 export const native = {
   chooseWorkspace: () => invoke<string>("choose_workspace"),
@@ -14,6 +14,9 @@ export const native = {
   renderMandelbrot: (request: VisualizationRequest) => invoke<RunResponse>("render_mandelbrot", { request }),
   renderMandelbrotTiles: (request: TileRenderRequest) => invoke<TileRenderResult>("render_mandelbrot_tiles", { request }),
   clearMandelbrotCache: () => invoke<void>("clear_mandelbrot_cache"),
+  renderMandelbrotAdvanced: (request: AdvancedRequest, channel: Channel<AdvancedMessage>) => invoke<AdvancedStats>("render_mandelbrot_advanced", {request,channel}),
+  saveMandelbrotPng: (data:string) => invoke<string|null>("save_mandelbrot_png",{data}),
+  mandelbrotAdvancedSource: () => invoke<string>("mandelbrot_advanced_source"),
   mandelbrotSource: () => invoke<string>("mandelbrot_source"),
   cancelRun: (jobId: string) => invoke<boolean>("cancel_run", { jobId }),
   engineStatus: () => invoke<string>("engine_status"),

@@ -36,3 +36,7 @@ python3 tools/bench_mandelbrot_runner.py build/studio5/plusminus_runner > mandel
 Use build/studio5/Release/plusminus_runner.exe for Windows multi-config builds. Run npm test/typecheck/lint:types/build:ui, cargo check/test/clippy and npm run tauri build as documented for Studio 5. Existing three-platform CI runs the real runner and Qt parity checks; Linux collects separate legacy and comparative tile benchmark artifacts. Timeouts are recorded as errors, not successful measurements. The script measures runner compile/execute/wall, payload bytes and Python decode time; it does not measure GUI end-to-end, Rust decode or cancellation latency. The UI exposes VM, runner, decode and LUT timing. No measured claim of first frame below two seconds is made.
 
 Native tests cover snapshots, clear/reset, validation and real .pm cases c=0,1,2,-1,-2, last-iteration escape and legacy report modes. Rust and TS tests cover input/wire and viewport/palette/series. GUI/packaged Explorer and full CI require verification; no screenshot or measured performance is claimed in this initial PR.
+
+## Advanced rendering
+
+Open **Advanced rendering** from the Explorer toolbar for smooth escape, distance estimation, orbit traps, period colors, relief, subpixel antialiasing, custom gradient editing and full-resolution PNG export. [Advanced Mandelbrot Rendering guide](ADVANCED_MANDELBROT_RENDERING.md).

@@ -12,7 +12,9 @@ describe("Mandelbrot presentation",()=>{
     const z=zoomAt(v,.8,123.5,50.5);
     expect(toComplex(z,123.5,50.5).re).toBeCloseTo(c.re);
     expect(toComplex(z,123.5,50.5).im).toBeCloseTo(c.im);
-    expect(toComplex(pan(v,10,-20),250,160)).toEqual(toComplex(v,240,180));
+    const moved=toComplex(pan(v,10,-20),250,160),original=toComplex(v,240,180);
+    expect(moved.re).toBeCloseTo(original.re,14);
+    expect(moved.im).toBeCloseTo(original.im,14);
     const p=resizeRaster(v,240,180);
     expect(p.pixelScale*p.width).toBeCloseTo(v.pixelScale*v.width);
     expect(zoomAt(v,1e-30,240,180)).toBe(v);

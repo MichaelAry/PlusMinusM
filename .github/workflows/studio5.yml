@@ -18,6 +18,7 @@ on:
       - 'tests/**'
       - 'CMakeLists.txt'
       - 'examples/mandelbrot_interactive.pm'
+      - 'examples/mandelbrot_advanced.pm'
       - 'tools/*mandelbrot*py'
   pull_request:
     paths:
@@ -35,6 +36,7 @@ on:
       - 'tests/**'
       - 'CMakeLists.txt'
       - 'examples/mandelbrot_interactive.pm'
+      - 'examples/mandelbrot_advanced.pm'
       - 'tools/*mandelbrot*py'
   workflow_dispatch:
 
@@ -207,6 +209,8 @@ jobs:
           python-version: '3.12'
       - run: cmake -S . -B build/bench -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/bench --target plusminus_runner --parallel 2
+      - name: Verify advanced PM scientific fields and subpixel lattice
+        run: python tools/smoke_mandelbrot_advanced.py build/bench/plusminus_runner
       - name: Compare exact raster, shortcuts, parallelism and continuation
         run: python tools/bench_mandelbrot_tiles.py build/bench/plusminus_runner --width 120 --height 90 --workers 4 --repeats 1 --timeout 45 > mandelbrot-tile-benchmark.json
       - name: Retain the original six-resolution baseline

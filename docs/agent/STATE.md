@@ -7,6 +7,7 @@ This page is a short automatically updated session index. Put durable findings i
 
 | Session | ID | Status | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Advanced Mandelbrot Rendering integration](sessions/2026/12/20261211-advanced-mandelbrot-integration.md) | `20261211-advanced-mandelbrot-integration` | in_progress | 2026-12-11 |
 | [High Performance Mandelbrot integration](sessions/2026/12/20261210-high-performance-mandelbrot-integration.md) | `20261210-high-performance-mandelbrot-integration` | in_progress | 2026-12-10 |
 | [Mandelbrot integration](sessions/2026/12/20261210-mandelbrot-integration.md) | `20261210-mandelbrot-integration` | in_progress | 2026-12-10 |
 
