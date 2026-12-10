@@ -8,3 +8,5 @@
 - [Mandelbrot Explorer](../MANDELBROT_EXPLORER.md): канонический `.pm` исполняется существующей VM; пакетные растровые снимки передаются runner в Base64, Tauri проверяет и управляет задачами, React визуализирует. Статус приёмки ведётся отдельно; Studio 4 остаётся запуском по умолчанию.
 
 - [High Performance Mandelbrot](../HIGH_PERFORMANCE_MANDELBROT.md): bounded independent native tile processes, exact coordinate-key LRU, PM continuation and Brent detection, progressive event/replay, diagnostics. No VM-wide optimization or change to Studio 4.
+
+- [Advanced Mandelbrot Rendering](../ADVANCED_MANDELBROT_RENDERING.md): separate PM scientific field kernel, bounded channel streaming, linear-RGB supersampling, local palette/lighting, native dialog PNG export. Fast scalar path retained.

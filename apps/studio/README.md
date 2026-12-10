@@ -122,3 +122,7 @@ Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. Th
   UTF-8 source. Rust caps native output and manages cancellation with
   Linux process groups and Windows `taskkill /T /F` on a best-effort basis.
   [IPC contract](../../docs/migration/IPC_CONTRACT.md).
+
+### Advanced Mandelbrot rendering
+
+From Mandelbrot Explorer select **Advanced rendering**. Configure the mathematical fields and sample grid, switch six coloring modes without recomputation, edit gradients, view the canonical PM source, and export a complete PNG. See [Advanced Mandelbrot Rendering](../../docs/ADVANCED_MANDELBROT_RENDERING.md).

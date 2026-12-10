@@ -1,0 +1,12 @@
+.mba-panel{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;background:var(--bg);color:var(--text);font-size:12px}
+.mba-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px;border-bottom:1px solid var(--line);background:var(--surface)}
+.mba-toolbar strong{font:11px monospace;letter-spacing:.05em;margin-right:auto}.mba-panel button,.mba-panel select,.mba-panel input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:4px 6px;min-width:0}
+.mba-panel button{cursor:pointer}.mba-panel button:disabled{opacity:.45;cursor:not-allowed}.mba-panel input[type=color]{height:25px;padding:1px;min-width:34px}.mba-panel input[type=range]{width:100%;padding:0;accent-color:#c3a16e}
+.mba-main{flex:1;display:flex;min-height:0;min-width:0}.mba-stage{position:relative;flex:1;min-width:0;background:#0b0c0e}.mba-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.mba-sidebar{width:300px;max-width:45%;overflow:auto;min-width:180px;padding:8px;display:grid;align-content:start;gap:8px;border-left:1px solid var(--line)}
+.mba-sidebar section{display:grid;gap:6px;padding:8px;border:1px solid var(--line);background:var(--surface)}.mba-sidebar strong{font:10px monospace;letter-spacing:.08em}.mba-sidebar label{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.mba-form{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mba-form label{flex-direction:column;align-items:stretch;color:var(--muted);font-size:10px}.mba-form button{grid-column:1/-1}
+.mba-presets,.mba-colors{display:flex;flex-wrap:wrap;gap:4px}.mba-gradient{height:20px;border:1px solid var(--line)}.mba-stops{display:grid;gap:4px}.mba-stops>div{display:grid;grid-template-columns:42px minmax(0,1fr) 28px;gap:4px}
+.mba-editor .mba-range{display:grid;grid-template-columns:1fr auto;gap:2px}.mba-range input{grid-column:1/-1}.mba-range output{font:11px monospace}
+.mba-note,.mba-sidebar small,.mba-message{font-size:10px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4;margin:0}
+.mba-message{color:#d8b27b}
