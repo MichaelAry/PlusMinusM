@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { parity, freshJobId, type NativeCase, type NativeResult, type NativeEvent, type SessionDiff } from "../../api/parity";
 
 import { visibleTests, selectTests, type Selection } from "./testSelection";
+import { StudioChecksPanel } from "./StudioChecksPanel";
 
 export function TestLab() {
   const [tests, setTests] = useState<NativeCase[]>([]);
@@ -126,6 +127,7 @@ export function TestLab() {
       <p>Independent C++ process for each test; status and output from the native runner.</p></div>
       <strong>{tests.length} DISCOVERED</strong>
     </header>
+    <StudioChecksPanel/>
     <div className="lab-actions">
       <button onClick={() => void refresh()} disabled={!!running}>Discover</button>
       <button onClick={() => void run("quick")} disabled={!!running}>Quick</button>
