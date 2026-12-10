@@ -4,3 +4,5 @@
 - [Нативный runner](../../ide/runner.cpp) связывает ядро с настольными приложениями и отдаёт результаты в JSON. Протокол рисования описан в [PLOT_PROTOCOL](../PLOT_PROTOCOL.md).
 - Studio 4 использует [Python и Qt/PySide6](../../ide/README.md). Studio 5 использует [React/TypeScript и Rust/Tauri](../../apps/studio/README.md). Контракт IPC описан в [документации миграции](../migration/IPC_CONTRACT.md).
 - Studio 5 ведёт отдельную SQLite-базу. Приёмка миграции на непустых данных и отката описана в [чек-листе](../migration/PRE_CUTOVER_VERIFICATION.md). Дочерние процессы исполняются с правами пользователя.
+
+- [Mandelbrot Explorer](../MANDELBROT_EXPLORER.md): канонический `.pm` исполняется существующей VM; пакетные растровые снимки передаются runner в Base64, Tauri проверяет и управляет задачами, React визуализирует. Статус приёмки ведётся отдельно; Studio 4 остаётся запуском по умолчанию.

@@ -10,6 +10,7 @@ mod user_tests;
 mod resources;
 mod tasks;
 mod plot_files;
+mod mandelbrot;
 
 use std::{path::PathBuf, sync::{Mutex,atomic::{AtomicBool,Ordering}}};
 use serde_json::Value;
@@ -340,6 +341,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             run_source, cancel_run, choose_workspace, list_workspace,
+            mandelbrot::render_mandelbrot, mandelbrot::mandelbrot_source,
             open_source, save_source, create_source, engine_status,
             native_test_status,
             native_tests::list_native_tests, native_tests::start_native_suite,

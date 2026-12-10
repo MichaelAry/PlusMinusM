@@ -106,6 +106,10 @@ memory prompt for **Save**, **Discard** or **Cancel** when replacing the
 plot or closing the app. If the file changed externally, reopen it or
 save your changes to a different path. [Shared examples and controls](../../docs/plot-examples/README.md).
 
+### Mandelbrot Explorer
+
+Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. The canonical PlusMinus source, raster palette, camera, selected orbit, and playback are described in the [Explorer guide](../../docs/MANDELBROT_EXPLORER.md). Studio 4 remains the default launcher.
+
 ## Local data and limits
 
 - History uses `~/.plusminus/studio-v5.db`. On first history initialization,

@@ -117,6 +117,7 @@ double VM::executeThread(const std::vector<Command>& program, size_t startIp,
             double idx = popNum();
             Value arrVal = stack.back(); stack.pop_back();
             if (!arrVal.isArray()) throw std::runtime_error("Not an array");
+            std::lock_guard<std::mutex> arrayLock(arrayMutex);
             auto arr = arrVal.getArr();
             if (idx < 0 || idx >= (double)arr->size()) throw std::runtime_error("Index out of bounds");
             stack.push_back(Value(arr->at((size_t)idx))); break;
@@ -126,6 +127,7 @@ double VM::executeThread(const std::vector<Command>& program, size_t startIp,
             double idx = popNum();
             Value arrVal = stack.back(); stack.pop_back();
             if (!arrVal.isArray()) throw std::runtime_error("Not an array");
+            std::lock_guard<std::mutex> arrayLock(arrayMutex);
             auto arr = arrVal.getArr();
             if (idx < 0 || idx >= (double)arr->size()) throw std::runtime_error("Index out of bounds");
             arr->at((size_t)idx) = val; break;
@@ -148,7 +150,7 @@ double VM::executeThread(const std::vector<Command>& program, size_t startIp,
 
         case OpCode::Call: {
             BuiltinContext context{&output, &outputMutex, &plotEvents, &plotMutex,
-                                   &plotDropped, plotThread};
+                                   &plotDropped, plotThread, &arrayMutex, &rasterFrame, &numericSeries};
             if (executeBuiltin(c, stack, context)) {
                 break;
             }

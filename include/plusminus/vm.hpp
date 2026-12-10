@@ -2,6 +2,7 @@
 #include "plusminus/value.hpp"
 #include "plusminus/bytecode.hpp"
 #include "plusminus/plot.hpp"
+#include "plusminus/raster.hpp"
 #include <cstddef>
 #include <array>
 #include <atomic>
@@ -55,7 +56,10 @@ public:
 
     // Thread-tagged drawing primitives. Each executeThread() call receives a
     // stable ordinal, so the renderer can colour one curve per worker.
+    std::mutex arrayMutex;
     std::mutex plotMutex;
+    std::optional<plusminus::RasterFrame> rasterFrame;
+    std::optional<plusminus::NumericSeries> numericSeries;
     std::vector<plusminus::PlotEvent> plotEvents;
     std::atomic<std::uint64_t> plotThreadNext{0};
     std::atomic<std::uint64_t> plotDropped{0};

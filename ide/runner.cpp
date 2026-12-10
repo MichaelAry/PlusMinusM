@@ -1,5 +1,7 @@
 #include "Parser.h"
 #include "plusminus/math.hpp"
+#include "plusminus/raster.hpp"
+#include <utility>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -129,6 +131,8 @@ int main(int argc, char** argv) {
     bool truncatedTrace = false;
     std::uint64_t executedInstructions = 0;
     std::vector<plusminus::PlotEvent> capturedPlots;
+    std::optional<plusminus::RasterFrame> capturedRaster;
+    std::optional<plusminus::NumericSeries> capturedSeries;
     bool truncatedPlots = false;
     std::uint64_t plotThreads = 0;
     try {
@@ -161,6 +165,8 @@ int main(int argc, char** argv) {
             {
                 std::lock_guard<std::mutex> lock(vm.plotMutex);
                 capturedPlots = vm.plotEvents;
+                capturedRaster = std::move(vm.rasterFrame);
+                capturedSeries = std::move(vm.numericSeries);
             }
             truncatedPlots = vm.plotDropped.load(std::memory_order_relaxed) > 0;
             plotThreads = vm.plotThreadNext.load(std::memory_order_relaxed);
@@ -215,6 +221,8 @@ int main(int argc, char** argv) {
         << ",\"output\":" << quote(output) << ",\"result\":" << quote(result)
         << ",\"variables\":" << quote(vars) << ",\"bytecode\":" << quote(code)
         << ",\"plot\":" << plotData(capturedPlots, truncatedPlots, plotThreads)
+        << ",\"raster\":" << plusminus::rasterJson(capturedRaster)
+        << ",\"series\":" << plusminus::seriesJson(capturedSeries)
         << ",\"error\":" << quote(error)
         << ",\"diagnostics\":" << diagnostic.str()
         << ",\"trace\":" << capturedTrace

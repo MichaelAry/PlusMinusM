@@ -38,6 +38,7 @@ Studio 5 package smoke checks and desktop acceptance criteria are in the
 | History and Git | Browse execution and native test history, export execution reports, and inspect local Git status and recent commits. |
 | Notebooks | Open or save nbformat-v4 `.ipynb` files, edit Markdown and code cells, and run or interrupt code. Every cell starts a fresh PlusMinus process. |
 | Language Internals | Navigate implementation files in a source checkout, edit C++ and rebuild native executables. Native inputs changed since the last successful build can invalidate execution or test discovery. |
+| Mandelbrot Explorer (Studio 5) | Explore escape-time rasters and orbits computed by the PlusMinus VM; see [guide](docs/MANDELBROT_EXPLORER.md). |
 | Plot Editor | Graph formulas and point tables, adjust parameters, zoom and pan, fit visible data, and save `.pmplot` documents. |
 
 Studio 4 samples its C++ child processes for resource measurements. Studio 5's

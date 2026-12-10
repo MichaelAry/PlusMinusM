@@ -52,6 +52,7 @@ bool executeBuiltin(const Command& c, std::vector<Value>& stack,
             if (arg.isString()) oss << arg.str;
             else if (arg.isComplex()) oss << plusminus::math::formatComplex(arg.getComplex());
             else if (arg.isArray()) {
+                std::lock_guard<std::mutex> lock(*context.arraysMutex);
                 oss << "[";
                 for (size_t j = 0; j < arg.getArr()->size(); ++j) {
                     oss << arg.getArr()->at(j);
@@ -75,8 +76,10 @@ bool executeBuiltin(const Command& c, std::vector<Value>& stack,
     if (c.name == "resize") {
         if (c.argc != 2) throw std::runtime_error("resize expects 2 args");
         double newSize = popReal(stack, "resize");
+        if (stack.empty()) throw std::runtime_error("Stack underflow in resize");
         Value arrVal = stack.back(); stack.pop_back();
         if (!arrVal.isArray()) throw std::runtime_error("resize expects an array");
+        std::lock_guard<std::mutex> lock(*context.arraysMutex);
         arrVal.getArr()->resize((size_t)newSize, 0.0);
         stack.push_back(Value(0.0));
         return true;
@@ -87,7 +90,34 @@ bool executeBuiltin(const Command& c, std::vector<Value>& stack,
         if (stack.empty()) throw std::runtime_error("Stack underflow in len");
         Value arg = stack.back(); stack.pop_back();
         if (!arg.isArray()) throw std::runtime_error("len expects an array");
+        std::lock_guard<std::mutex> lock(*context.arraysMutex);
         stack.push_back(Value(static_cast<double>(arg.getArr()->size())));
+        return true;
+    }
+
+    // Emit one immutable snapshot per type; main thread only.
+    if (c.name == "emit_frame" || c.name == "emit_series") {
+        const bool frame = c.name == "emit_frame";
+        const int expected = frame ? 3 : 2;
+        if (c.argc != expected || stack.size() < static_cast<std::size_t>(expected))
+            throw std::runtime_error(c.name + " invalid argument count");
+        if (context.threadId != 0 || !context.arraysMutex || !context.plotsMutex ||
+            !context.raster || !context.series)
+            throw std::runtime_error(c.name + " requires the main VM thread");
+        Value data = stack.back(); stack.pop_back();
+        if (!data.isArray()) throw std::runtime_error(c.name + " expects an array");
+        const double n = popReal(stack, c.name.c_str());
+        const double w = frame ? popReal(stack, c.name.c_str()) : 0;
+        std::lock_guard<std::mutex> arrayLock(*context.arraysMutex);
+        std::lock_guard<std::mutex> captureLock(*context.plotsMutex);
+        if (frame) {
+            if (*context.raster) throw std::runtime_error("emit_frame already called");
+            *context.raster = plusminus::makeRaster(w, n, *data.getArr());
+        } else {
+            if (*context.series) throw std::runtime_error("emit_series already called");
+            *context.series = plusminus::makeSeries(n, *data.getArr());
+        }
+        stack.push_back(Value(0.0));
         return true;
     }
 

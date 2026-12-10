@@ -3,7 +3,7 @@
 export const plusminusKeywords=[
   "if","else","while","func","proc","return","go","sync","lock","unlock",
   "int","float","double","print","len","resize",
-  "plot","point","line","clear",
+  "plot","point","line","clear","emit_frame","emit_series",
   "complex","re","im","conj","arg","abs","cabs",
   "sin","cos","tan","asin","acos","atan","atan2",
   "sqrt","cbrt","exp","log","log10","floor","ceil","round",
