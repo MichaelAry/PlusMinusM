@@ -45,6 +45,9 @@ void Compiler::parseFunctionDef(bool isProc) {
     program[defPos].target = (int)program.size();
     parseBlock();
 
+    // Implicit return explicitly supplies zero, even when a prior expression
+    // left a value on the function's operand stack.
+    emit(OpCode::PushConst);
     Command ret;
     ret.op = OpCode::Return;
     ret.num = 0.0;
@@ -59,7 +62,7 @@ void Compiler::parseStatement() {
 
     if (checkKeyword("return")) {
         consumeKeyword("return"); skipWs();
-        if (peek() == ';') { advance(); Command c; c.op = OpCode::Return; c.num = 0.0; emit(c); }
+        if (peek() == ';') { advance(); emit(OpCode::PushConst); emit(OpCode::Return); }
         else { parseExpr(); skipWs(); if (peek() == ';') advance(); emit(OpCode::Return); }
         return;
     }

@@ -7,6 +7,8 @@ void Compiler::emit(Command c) { program.push_back(std::move(c)); }
 void Compiler::emit(OpCode op) { program.push_back(Command{ op }); }
 
 std::vector<Command> Compiler::compile() {
+    pos = 0;
+    program.clear();
     try {
         parseProgram();
         emit(OpCode::Halt);

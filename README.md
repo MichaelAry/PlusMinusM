@@ -105,3 +105,7 @@ library in [src/vm](src/vm), and the C++ API in
 - [Acceptance checklist](docs/migration/PRE_CUTOVER_VERIFICATION.md)
 - [Performance comparison protocol](docs/migration/PERFORMANCE_BASELINE.md)
 - [Stage 2 audit](docs/migration/STAGE2_STATUS.md) and [original migration plan](docs/migration/STUDIO5_PLAN.md)
+
+### Core VM performance and semantics
+
+See [Core VM optimization and semantic hardening](docs/CORE_VM_OPTIMIZATION.md) for indexed symbol resolution, scalar arithmetic, call-stack isolation, alias-aware array locking, structured child execution, and the paired Release benchmark. Existing language syntax and runner report format are retained; review documented thread/error behavior changes before adopting the new build.

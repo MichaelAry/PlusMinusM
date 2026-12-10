@@ -70,6 +70,9 @@ double Compiler::parseNumber() {
 }
 
 std::string Compiler::parseIdentifier() {
+    skipWs();
+    if (!std::isalpha(static_cast<unsigned char>(peek())) && peek() != '_')
+        throw std::runtime_error("Expected identifier");
     size_t start = pos;
     while (!atEnd() && (std::isalnum(static_cast<unsigned char>(peek())) || peek() == '_')) advance();
     return std::string(src.substr(start, pos - start));

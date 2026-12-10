@@ -5,6 +5,7 @@ The most recent sessions appear below; all historical Markdown records remain un
 <!-- project-memory:auto:begin -->
 | Session | ID | Status | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Core VM integration](sessions/2026/12/20261211-core-vm-integration.md) | `20261211-core-vm-integration` | in_progress | 2026-12-11 |
 | [Deep Zoom integration](sessions/2026/12/20261211-deep-zoom-integration.md) | `20261211-deep-zoom-integration` | in_progress | 2026-12-11 |
 | [Complex dynamics integration](sessions/2026/12/20261211-complex-dynamics-integration.md) | `20261211-complex-dynamics-integration` | in_progress | 2026-12-11 |
 | [Advanced Mandelbrot Rendering integration](sessions/2026/12/20261211-advanced-mandelbrot-integration.md) | `20261211-advanced-mandelbrot-integration` | in_progress | 2026-12-11 |
