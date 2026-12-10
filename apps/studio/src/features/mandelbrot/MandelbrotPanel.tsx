@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent } from "react";
 import { native } from "../../api/native";
-import type { VisualizationRequest } from "../../api/visualization";
+import type { VisualizationRequest, RenderStats } from "../../api/visualization";
 import { monaco } from "../editor/monaco";
-import { decodeRaster } from "./raster";
-import { makeLut, paletteNames, recolor, type Palette } from "./palettes";
+import { paletteNames, type Palette } from "./palettes";
+import { useTiledLane } from "./tileJobs";
+import { adaptiveLimit, diagnosticLayers, layerLabels, layerLegends, TileSurface, type DiagnosticLayer } from "./performance";
+import { PerformancePanel } from "./PerformancePanel";
 import { pan, resetView, resizeRaster, toComplex, toRaster, zoomAt, type ComplexPoint, type Viewport } from "./viewport";
 import { useJobLane } from "./jobs";
 import { drawOrbit, OrbitPanel, orbitRows, type OrbitRow } from "./OrbitPanel";
 import { qualities, useMandelbrotSettings, type Quality } from "./store";
 import "./mandelbrot.css";
 
-interface Frame { view: Viewport; limit: number; values: Uint16Array; wall: number; vm: number | null; decode: number }
 const emptyOrbit: OrbitRow[] = [];
 function request(mode: "raster"|"orbit",v:Viewport,limit:number,c?:ComplexPoint): Omit<VisualizationRequest,"job_id"> {
   return {mode,width:v.width,height:v.height,center_re:v.centerRe,center_im:v.centerIm,pixel_scale:v.pixelScale,
@@ -33,13 +34,21 @@ function SourceViewer({ onClose }: {onClose:()=>void}) {
 }
 
 export function MandelbrotPanel() {
-  const palette=useMandelbrotSettings(s=>s.palette),limit=useMandelbrotSettings(s=>s.maxIter),quality=useMandelbrotSettings(s=>s.quality),overlay=useMandelbrotSettings(s=>s.overlay),update=useMandelbrotSettings(s=>s.update);
+  const settings=useMandelbrotSettings();
+  const {palette,maxIter:baseLimit,quality,overlay,workers,tileSize,analytic,periodic,symmetry,cache,resume,adaptive,preview,snapPan,update}=settings;
   const [view,setView]=useState(()=>resetView(qualities[quality][0],qualities[quality][1]));
-  const [frame,setFrame]=useState<Frame|null>(null),[status,setStatus]=useState("Rendering"),[orbitStatus,setOrbitStatus]=useState("");
+  const limit=adaptiveLimit(view,baseLimit,adaptive);
+  const [frame,setFrame]=useState<TileSurface|null>(null),[partial,setPartial]=useState<TileSurface|null>(null);
+  const frameRef=useRef<TileSurface|null>(null),partialRef=useRef<TileSurface|null>(null);
+  const [status,setStatus]=useState("Rendering"),[orbitStatus,setOrbitStatus]=useState("");
+  const [progress,setProgress]=useState<RenderStats|null>(null),[drawRevision,setDrawRevision]=useState(0);
+  const [layer,setLayer]=useState<DiagnosticLayer>("escape");
+  const visual=useRef({palette,layer});visual.current={palette,layer};
+  const focus=useRef({x:.5,y:.5});
   const [selected,setSelected]=useState<ComplexPoint|null>(null),[cursor,setCursor]=useState<ComplexPoint|null>(null),[rows,setRows]=useState<OrbitRow[]>(emptyOrbit),[index,setIndex]=useState(-1),[count,setCount]=useState(0),[playing,setPlaying]=useState(false);
   const [sidebar,setSidebar]=useState(true),[source,setSource]=useState(false),[revision,setRevision]=useState(0);
   const [dragView,setDragView]=useState<Viewport|null>(null);
-  const rasterLane=useJobLane(),orbitLane=useJobLane();
+  const rasterLane=useTiledLane(),orbitLane=useJobLane();
   const rasterSubmit=rasterLane.submit,rasterCancel=rasterLane.cancel,orbitSubmit=orbitLane.submit,orbitCancel=orbitLane.cancel;
   const canvas=useRef<HTMLCanvasElement>(null);
   const pendingRaster=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -49,28 +58,76 @@ export function MandelbrotPanel() {
 
   useEffect(()=>{
     const generation=++renderGeneration.current;
-    setStatus("Rendering");
-    const render=async()=>{
-      const receive=(v:Viewport,final:boolean)=> (response:Awaited<ReturnType<typeof native.renderMandelbrot>>)=>{
-        if(!response.report.raster)throw Error("Runner returned no raster");
-        const start=performance.now();const values=decodeRaster(response.report.raster,limit);
+    let raf:number|null=null;
+    let latest:RenderStats|null=null;
+    setStatus("Queued");setProgress(null);
+    partialRef.current=null;setPartial(null);
+    const queueDraw=(stats:RenderStats|null)=>{
+      latest=stats;
+      if(raf!==null)return;
+      raf=requestAnimationFrame(()=>{
+        raf=null;
         if(generation!==renderGeneration.current)return;
-        setFrame({view:v,limit,values,wall:response.wall_ms,vm:response.report.metrics.execute_ms,decode:performance.now()-start});
-        setStatus(final?"Ready":"Preview ready; rendering final");
-      };
-      const error=(message:string)=>{if(generation===renderGeneration.current)setStatus("Error: "+message);};
-      if(view.width>240){
-        const preview=resizeRaster(view,240,180);
-        if(preview.width!==view.width){
-          const ok=await rasterSubmit(request("raster",preview,limit),receive(preview,false),error);
-          if(!ok||generation!==renderGeneration.current)return;
-        }
-      }
-      if(generation===renderGeneration.current)await rasterSubmit(request("raster",view,limit),receive(view,true),error);
+        setProgress(latest);
+        setDrawRevision(n=>n+1);
+      });
     };
-    pendingRaster.current=setTimeout(()=>{pendingRaster.current=null;void render();},150);
-    return()=>{++renderGeneration.current;if(pendingRaster.current!==null){clearTimeout(pendingRaster.current);pendingRaster.current=null;}rasterCancel();};
-  },[view,limit,revision,rasterSubmit,rasterCancel]);
+    const error=(message:string)=>{
+      if(generation===renderGeneration.current){
+        partialRef.current=null;setPartial(null);setStatus("Error: "+message);
+      }
+    };
+    const pass=async(v:Viewport,budget:number,final:boolean)=>{
+      if(generation!==renderGeneration.current)return false;
+      const surface=new TileSurface(v,budget,visual.current.palette,visual.current.layer);
+      partialRef.current=surface;setPartial(surface);setProgress(null);
+      setStatus(final?"Rendering tiles":"Rendering initial preview");
+      return rasterSubmit({
+        viewport:request("raster",v,budget),
+        workers,tile_size:tileSize,analytic,periodic,symmetry,cache,resume,
+        focus_x:focus.current.x,focus_y:focus.current.y
+      },tile=>{
+        if(generation!==renderGeneration.current)return;
+        if(surface.add(tile,visual.current.palette,visual.current.layer))queueDraw(surface.stats);
+      },stats=>{
+        if(generation!==renderGeneration.current)return;
+        surface.finish(stats);
+        if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+        frameRef.current=surface;setFrame(surface);
+        partialRef.current=null;setPartial(null);
+        setProgress(stats);setDrawRevision(n=>n+1);
+        setStatus(final?"Ready":"Preview ready");
+      },error);
+    };
+    const render=async()=>{
+      try{
+        // During navigation, reuse the previous visible frame; do not render
+        // a second full preview every time. Only cold-starts need a coarse pass.
+        if(preview&&!frameRef.current&&view.width>240){
+          const coarse=resizeRaster(view,120,90);
+          if(coarse.width!==view.width){
+            const ok=await pass(coarse,Math.min(32,limit),false);
+            if(!ok||generation!==renderGeneration.current)return;
+          }
+        }
+        if(generation===renderGeneration.current)await pass(view,limit,true);
+      }catch(e){error(String(e));}
+    };
+    pendingRaster.current=setTimeout(()=>{pendingRaster.current=null;void render();},120);
+    return()=>{
+      ++renderGeneration.current;
+      if(pendingRaster.current!==null){clearTimeout(pendingRaster.current);pendingRaster.current=null;}
+      if(raf!==null)cancelAnimationFrame(raf);
+      rasterCancel();
+    };
+  },[view,limit,revision,workers,tileSize,analytic,periodic,symmetry,cache,resume,preview,rasterSubmit,rasterCancel]);
+
+  // Palette and diagnostic changes touch only completed tile buffers.
+  useEffect(()=>{
+    frameRef.current?.recolor(palette,layer);
+    if(partialRef.current!==frameRef.current)partialRef.current?.recolor(palette,layer);
+    setDrawRevision(n=>n+1);
+  },[palette,layer]);
   useEffect(()=>{
     setPlaying(false);setRows(emptyOrbit);setCount(0);setIndex(-1);
     if(!selected){setOrbitStatus("");return;}
@@ -87,38 +144,42 @@ export function MandelbrotPanel() {
     return()=>clearInterval(timer);
   },[playing,rows.length]);
   useEffect(()=>{if(playing&&count>=rows.length)setPlaying(false);},[count,rows.length,playing]);
-  const colored=useMemo(()=>{
-    if(!frame)return null;const start=performance.now();const rgba=recolor(frame.values,makeLut(palette,frame.limit));
-    return {rgba,ms:performance.now()-start};
-  },[frame,palette]);
-  // The colored buffer is reused by camera/overlay redraws.
-  const buffer=useMemo(()=>{
-    if(!frame||!colored)return null;
-    const el=document.createElement("canvas");
-    el.width=frame.view.width;el.height=frame.view.height;
-    el.getContext("2d")?.putImageData(new ImageData(new Uint8ClampedArray(colored.rgba),el.width,el.height),0,0);
-    return el;
-  },[frame,colored]);
-  useEffect(()=>{
+  const draw=useCallback(()=>{
     const el=canvas.current;if(!el)return;const ctx=el.getContext("2d");if(!ctx)return;
-    const draw=()=>{
-      const rect=el.getBoundingClientRect(),w=rect.width,h=rect.height,dpr=el.ownerDocument.defaultView?.devicePixelRatio??1;
-      if(w<1||h<1)return;el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.fillStyle="#0b0c0e";ctx.fillRect(0,0,w,h);
-      const v=display,f=fit(w,h,v);ctx.imageSmoothingEnabled=false;
-      const map=(c:ComplexPoint)=>{const p=toRaster(v,c);return{x:f.x+p.x*f.k,y:f.y+p.y*f.k};};
-      ctx.save();ctx.beginPath();ctx.rect(f.x,f.y,v.width*f.k,v.height*f.k);ctx.clip();
-      // Reproject old raster into the current viewport during pan/zoom.
-      if(frame&&buffer){
-        const origin=map(toComplex(frame.view,0,0));
-        const scale=frame.view.pixelScale/v.pixelScale*f.k;
-        ctx.drawImage(buffer,origin.x,origin.y,frame.view.width*scale,frame.view.height*scale);
-      }
-      if(overlay&&rows.length){const zero=map({re:0,im:0});ctx.strokeStyle="#a7a9ad";ctx.beginPath();ctx.arc(zero.x,zero.y,2*f.k/v.pixelScale,0,Math.PI*2);ctx.stroke();drawOrbit(ctx,rows,count,map,index);}
-      if(selected){const p=map(selected);ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-6,p.y);ctx.lineTo(p.x+6,p.y);ctx.moveTo(p.x,p.y-6);ctx.lineTo(p.x,p.y+6);ctx.stroke();}
-      ctx.restore();
-    };draw();const ro=new ResizeObserver(draw);ro.observe(el);return()=>ro.disconnect();
-  },[frame,buffer,display,overlay,rows,count,index,selected]);
+    const rect=el.getBoundingClientRect(),w=rect.width,h=rect.height,dpr=el.ownerDocument.defaultView?.devicePixelRatio??1;
+    if(w<1||h<1)return;
+    const dw=Math.round(w*dpr),dh=Math.round(h*dpr);
+    if(el.width!==dw)el.width=dw;if(el.height!==dh)el.height=dh;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle="#0b0c0e";ctx.fillRect(0,0,w,h);
+    const v=display,f=fit(w,h,v);ctx.imageSmoothingEnabled=false;
+    const map=(c:ComplexPoint)=>{const p=toRaster(v,c);return{x:f.x+p.x*f.k,y:f.y+p.y*f.k};};
+    ctx.save();ctx.beginPath();ctx.rect(f.x,f.y,v.width*f.k,v.height*f.k);ctx.clip();
+    // Old image is a placeholder, not a numerically exact new grid.
+    // Diagnostic modes suppress stale pixels entirely.
+    const drawSurface=(surface:TileSurface|null)=>{
+      if(!surface)return;
+      const origin=map(toComplex(surface.view,0,0));
+      const scale=surface.view.pixelScale/v.pixelScale*f.k;
+      ctx.drawImage(surface.canvas,origin.x,origin.y,surface.view.width*scale,surface.view.height*scale);
+    };
+    if(layer==="escape"||(!partial&&frame?.view===view))drawSurface(frame);
+    drawSurface(partial);
+    if(overlay&&rows.length){
+      const zero=map({re:0,im:0}),radius=2*f.k/v.pixelScale;
+      // Avoid drawing astronomically large paths outside the visible viewport.
+      if(radius<1e7){ctx.strokeStyle="#a7a9ad";ctx.beginPath();ctx.arc(zero.x,zero.y,radius,0,Math.PI*2);ctx.stroke();}
+      drawOrbit(ctx,rows,count,map,index);
+    }
+    if(selected){const p=map(selected);ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-6,p.y);ctx.lineTo(p.x+6,p.y);ctx.moveTo(p.x,p.y-6);ctx.lineTo(p.x,p.y+6);ctx.stroke();}
+    ctx.restore();
+  },[frame,partial,display,view,layer,overlay,rows,count,index,selected]);
+  const drawRef=useRef(draw);drawRef.current=draw;
+  useEffect(()=>{draw();},[draw,drawRevision]);
+  useEffect(()=>{
+    const el=canvas.current;if(!el)return;
+    const ro=new ResizeObserver(()=>drawRef.current());ro.observe(el);return()=>ro.disconnect();
+  },[]);
   const relative=useCallback((clientX:number,clientY:number,v:Viewport)=>{
     const rect=canvas.current?.getBoundingClientRect();if(!rect||rect.width<=0||rect.height<=0)return null;
     const f=fit(rect.width,rect.height,v);const x=(clientX-rect.left-f.x)/f.k,y=(clientY-rect.top-f.y)/f.k;
@@ -128,46 +189,53 @@ export function MandelbrotPanel() {
     const el=canvas.current;if(!el)return;
     const wheel=(e:WheelEvent)=>{if(drag.current)return;
       const p=relative(e.clientX,e.clientY,view);if(!p)return;
-      e.preventDefault();const factor=e.deltaY<0?.8:1.25;setView(v=>zoomAt(v,factor,p.x/view.width*v.width,p.y/view.height*v.height));};
+      e.preventDefault();focus.current={x:p.x/view.width,y:p.y/view.height};const factor=e.deltaY<0?.8:1.25;setView(v=>zoomAt(v,factor,p.x/view.width*v.width,p.y/view.height*v.height));};
     el.addEventListener("wheel",wheel,{passive:false});return()=>el.removeEventListener("wheel",wheel);
   },[view,relative]);
   function zoom(factor:number){setView(v=>zoomAt(v,factor,v.width/2,v.height/2));}
   function reset(){setView(resetView(qualities[quality][0],qualities[quality][1]));}
   function releaseDrag(){const d=drag.current;drag.current=null;setDragView(null);if(d&&canvas.current?.hasPointerCapture(d.id))canvas.current.releasePointerCapture(d.id);}
-  function cancel(){++renderGeneration.current;if(pendingRaster.current!==null){clearTimeout(pendingRaster.current);pendingRaster.current=null;}rasterCancel();orbitCancel();setStatus("Cancelled");setOrbitStatus("Cancelled");setPlaying(false);releaseDrag();}
+  function cancel(){++renderGeneration.current;if(pendingRaster.current!==null){clearTimeout(pendingRaster.current);pendingRaster.current=null;}rasterCancel();orbitCancel();partialRef.current=null;setPartial(null);setStatus("Cancelled");setOrbitStatus("Cancelled");setPlaying(false);releaseDrag();}
   function cycle(){update({palette:paletteNames[(paletteNames.indexOf(palette)+1)%paletteNames.length]});}
   function keys(e:KeyboardEvent<HTMLCanvasElement>){if(e.ctrlKey||e.altKey||e.metaKey)return;
     switch(e.key.toLowerCase()){case "+":case "=":zoom(.8);break;case "-":zoom(1.25);break;case "0":reset();break;case "c":cycle();break;case "escape":cancel();break;default:return;}
     e.preventDefault();e.stopPropagation();}
+  function dragPan(v:Viewport,dx:number,dy:number){
+    const shift=(n:number)=>snapPan?Math.round(n/tileSize)*tileSize:n;
+    return pan(v,shift(dx),shift(dy));
+  }
   function down(e:ReactPointerEvent<HTMLCanvasElement>){if(e.button!==0||!relative(e.clientX,e.clientY,view))return;e.currentTarget.focus();drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,view};e.currentTarget.setPointerCapture(e.pointerId);}
   function move(e:ReactPointerEvent<HTMLCanvasElement>){
     const d=drag.current;
     if(d&&d.id===e.pointerId){
       const dx=e.clientX-d.x,dy=e.clientY-d.y;
-      if(Math.hypot(dx,dy)>4||dragView){const r=e.currentTarget.getBoundingClientRect(),f=fit(r.width,r.height,d.view);setDragView(pan(d.view,dx/f.k,dy/f.k));}
+      if(Math.hypot(dx,dy)>4||dragView){const r=e.currentTarget.getBoundingClientRect(),f=fit(r.width,r.height,d.view);setDragView(dragPan(d.view,dx/f.k,dy/f.k));}
     }
-    const p=relative(e.clientX,e.clientY,display);setCursor(p?toComplex(display,p.x,p.y):null);
+    const p=relative(e.clientX,e.clientY,display);if(p)focus.current={x:p.x/display.width,y:p.y/display.height};setCursor(p?toComplex(display,p.x,p.y):null);
   }
   function up(e:ReactPointerEvent<HTMLCanvasElement>){const d=drag.current;if(!d||d.id!==e.pointerId)return;releaseDrag();
     const dx=e.clientX-d.x,dy=e.clientY-d.y;
-    if(Math.hypot(dx,dy)>4){const r=e.currentTarget.getBoundingClientRect();const f=fit(r.width,r.height,d.view);setView(pan(d.view,dx/f.k,dy/f.k));}
+    if(Math.hypot(dx,dy)>4){const r=e.currentTarget.getBoundingClientRect();const f=fit(r.width,r.height,d.view);setView(dragPan(d.view,dx/f.k,dy/f.k));}
     else{const p=relative(e.clientX,e.clientY,d.view);if(p)setSelected(toComplex(d.view,p.x,p.y));}}
   return <div className="mb-panel">
     <header className="mb-toolbar"><strong>MANDELBROT EXPLORER</strong>
       <label>Palette <select aria-label="Palette" value={palette} onChange={e=>update({palette:e.target.value as Palette})}>{paletteNames.map(p=><option key={p}>{p}</option>)}</select></label>
       <button onClick={()=>zoom(1.25)}>−</button><button onClick={()=>zoom(.8)}>+</button><button onClick={reset}>Reset View</button>
-      <label>Iterations <input aria-label="Maximum iterations" type="number" min={32} max={1024} step={1} key={limit} defaultValue={limit} onBlur={e=>{const n=e.target.valueAsNumber;if(Number.isInteger(n)&&n>=32&&n<=1024)update({maxIter:n});else e.target.value=String(limit);}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/></label>
+      <label>Iterations <input aria-label="Maximum iterations" type="number" min={32} max={1024} step={1} key={baseLimit} defaultValue={baseLimit} onBlur={e=>{const n=e.target.valueAsNumber;if(Number.isInteger(n)&&n>=32&&n<=1024)update({maxIter:n});else e.target.value=String(baseLimit);}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/></label>
       <select aria-label="Quality" value={quality} onChange={e=>{const q=e.target.value as Quality;const next=resizeRaster(view,qualities[q][0],qualities[q][1]);if(next.width===qualities[q][0]){update({quality:q});setView(next);}}}>{Object.entries(qualities).map(([q,[w,h]])=><option key={q} value={q}>{q} {w}×{h}</option>)}</select>
+      <label>Layer <select aria-label="Diagnostic layer" value={layer} onChange={e=>setLayer(e.target.value as DiagnosticLayer)}>{diagnosticLayers.map(l=><option key={l} value={l}>{layerLabels[l]}</option>)}</select></label>
       <button onClick={()=>setRevision(n=>n+1)}>Render</button><button onClick={cancel}>Cancel</button><button onClick={()=>setSource(true)}>Source</button><button onClick={()=>setSidebar(s=>!s)}>{sidebar?"Hide orbit":"Show orbit"}</button>
     </header>
+    <PerformancePanel settings={settings} limit={limit} stats={progress} layer={layer} legend={layerLegends[layer]}
+      paintMs={(partial??frame)?.paintMs??0} onClearCache={()=>{void native.clearMandelbrotCache().then(()=>setRevision(n=>n+1)).catch(e=>setStatus("Error: "+String(e)));}}/>
     <div className="mb-content"><div className="mb-stage"><canvas ref={canvas} tabIndex={0} aria-label="Mandelbrot complex plane" onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={()=>setCursor(null)} onPointerCancel={releaseDrag} onLostPointerCapture={()=>{drag.current=null;setDragView(null);}}/>
-      {!frame&&<div className="mb-overlay">{status}</div>}</div>
+      {!frame&&(!partial||!partial.pixels)&&<div className="mb-overlay">{status}</div>}</div>
       {sidebar&&<aside className="mb-sidebar"><strong>SELECTED POINT</strong><span>{selected?selected.re.toPrecision(10)+" "+(selected.im<0?"−":"+")+" "+Math.abs(selected.im).toPrecision(10)+"i":"Click a point on the plane"}</span>
       <div className="mb-controls"><label><input type="checkbox" checked={overlay} onChange={e=>update({overlay:e.target.checked})}/> Overlay</label><button onClick={()=>setSelected(null)}>Clear</button></div>
       <div role="status">{orbitStatus}</div><OrbitPanel rows={rows} count={count} selected={index} onSelect={n=>{setPlaying(false);setIndex(n);setCount(n+1);}}/>
       <div className="mb-controls"><button disabled={!rows.length} onClick={()=>{setCount(1);setIndex(-1);setPlaying(true);}}>Play</button><button disabled={!playing} onClick={()=>setPlaying(false)}>Pause</button><button disabled={!rows.length||count>=rows.length} onClick={()=>{setPlaying(false);setCount(n=>Math.min(n+1,rows.length));}}>Step</button><span>{count}/{rows.length}</span></div></aside>}
     </div>
-    <footer className="mb-footer"><span role="status">{status}</span><span>{view.width}×{view.height} · scale {view.pixelScale.toExponential(3)}</span><span>maxIter {limit}</span><span>{cursor?"c = "+cursor.re.toPrecision(7)+", "+cursor.im.toPrecision(7)+"i":"Cursor —"}</span>{frame&&<span>Frame {frame.view.width}×{frame.view.height} · VM {frame.vm?.toFixed(1)??"—"} ms · runner {frame.wall.toFixed(1)} ms · decode {frame.decode.toFixed(1)} ms · palette {colored?.ms.toFixed(1)} ms</span>}</footer>
+    <footer className="mb-footer"><span role="status">{status}</span><span>{view.width}×{view.height} · scale {view.pixelScale.toExponential(3)}</span><span>maxIter {limit}{adaptive?" (adaptive)":""}</span><span>{cursor?"c = "+cursor.re.toPrecision(7)+", "+cursor.im.toPrecision(7)+"i":"Cursor —"}</span>{progress&&<span>Tiles {progress.tiles_done}/{progress.tiles_total} · wall {progress.wall_ms.toFixed(1)} ms · work {progress.iterations.toLocaleString()}</span>}</footer>
     {source&&<SourceViewer onClose={()=>setSource(false)}/>}
   </div>;
 }

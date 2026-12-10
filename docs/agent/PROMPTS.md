@@ -7,6 +7,7 @@ The compact task index below lists open tasks and recent completed tasks. Full s
 
 | Task | Status | Session | Updated (UTC) |
 | --- | --- | --- | --- |
+| [High Performance Mandelbrot](prompts/2026/12/20261210-high-performance-mandelbrot.md) | in_progress | `20261210-high-performance-mandelbrot-integration` | 2026-12-10 |
 | [Mandelbrot Explorer](prompts/2026/12/20261210-mandelbrot-explorer.md) | in_progress | `20261210-mandelbrot-integration` | 2026-12-10 |
 
 ## Recently closed tasks

@@ -9,7 +9,7 @@ const SOURCE: &str = include_str!("../../../../examples/mandelbrot_interactive.p
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode { Raster, Orbit }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Request {
     pub job_id: String,
     pub mode: Mode,
@@ -23,7 +23,7 @@ pub struct Request {
     pub selected_im: f64,
 }
 
-fn validate(r: &Request) -> Result<(), String> {
+pub(crate) fn validate(r: &Request) -> Result<(), String> {
     if !(1..=4096).contains(&r.width) || !(1..=4096).contains(&r.height)
         || u64::from(r.width) * u64::from(r.height) > 540_000 {
         return Err("Invalid raster dimensions".into());
@@ -42,7 +42,7 @@ fn validate(r: &Request) -> Result<(), String> {
 }
 
 // The scanner accepts ordinary decimals, not scientific notation.
-fn decimal(value: f64) -> String {
+pub(crate) fn decimal(value: f64) -> String {
     let raw = value.to_string();
     let Some((mantissa, exponent)) = raw.split_once(['e', 'E']) else { return raw; };
     let exp: i32 = exponent.parse().expect("f64 exponent");

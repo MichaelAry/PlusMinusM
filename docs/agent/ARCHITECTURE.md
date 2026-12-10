@@ -6,3 +6,5 @@
 - Studio 5 ведёт отдельную SQLite-базу. Приёмка миграции на непустых данных и отката описана в [чек-листе](../migration/PRE_CUTOVER_VERIFICATION.md). Дочерние процессы исполняются с правами пользователя.
 
 - [Mandelbrot Explorer](../MANDELBROT_EXPLORER.md): канонический `.pm` исполняется существующей VM; пакетные растровые снимки передаются runner в Base64, Tauri проверяет и управляет задачами, React визуализирует. Статус приёмки ведётся отдельно; Studio 4 остаётся запуском по умолчанию.
+
+- [High Performance Mandelbrot](../HIGH_PERFORMANCE_MANDELBROT.md): bounded independent native tile processes, exact coordinate-key LRU, PM continuation and Brent detection, progressive event/replay, diagnostics. No VM-wide optimization or change to Studio 4.

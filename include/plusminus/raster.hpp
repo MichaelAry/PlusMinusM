@@ -84,6 +84,7 @@ inline std::string seriesJson(const std::optional<NumericSeries>& series) {
         if (i) s << ',';
         s << series->values[i];
     }
+    s << "]}";
     return s.str();
 }
 } // namespace plusminus

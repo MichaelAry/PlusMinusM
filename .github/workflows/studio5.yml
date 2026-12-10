@@ -17,6 +17,8 @@ on:
       - 'ide/runner.cpp'
       - 'tests/**'
       - 'CMakeLists.txt'
+      - 'examples/mandelbrot_interactive.pm'
+      - 'tools/*mandelbrot*py'
   pull_request:
     paths:
       - 'apps/studio/**'
@@ -32,6 +34,8 @@ on:
       - 'ide/runner.cpp'
       - 'tests/**'
       - 'CMakeLists.txt'
+      - 'examples/mandelbrot_interactive.pm'
+      - 'tools/*mandelbrot*py'
   workflow_dispatch:
 
 permissions:
@@ -100,17 +104,6 @@ jobs:
 
       - name: Native C++ smoke and quick suite
         run: ctest --test-dir build/studio5 -C Release --output-on-failure
-
-      - name: Benchmark Mandelbrot Release runner (Linux)
-        if: runner.os == 'Linux'
-        run: python3 tools/bench_mandelbrot_runner.py build/studio5/plusminus_runner --timeout 30 --repeats 3 > mandelbrot-benchmark.json
-
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux'
-        with:
-          name: mandelbrot-benchmark-linux
-          path: mandelbrot-benchmark.json
-          if-no-files-found: error
 
       - name: Verify all 225 C++ tests in independent processes
         run: node scripts/verify-native-isolation.mjs --build-dir build/studio5
@@ -201,4 +194,27 @@ jobs:
         with:
           name: PlusMinus-Studio5-${{ matrix.platform }}
           path: apps/studio/src-tauri/target/release/bundle/
+          if-no-files-found: error
+
+  mandelbrot-performance:
+    name: Mandelbrot differential benchmark (Linux)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cmake -S . -B build/bench -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/bench --target plusminus_runner --parallel 2
+      - name: Compare exact raster, shortcuts, parallelism and continuation
+        run: python tools/bench_mandelbrot_tiles.py build/bench/plusminus_runner --width 120 --height 90 --workers 4 --repeats 1 --timeout 45 > mandelbrot-tile-benchmark.json
+      - name: Retain the original six-resolution baseline
+        run: python tools/bench_mandelbrot_runner.py build/bench/plusminus_runner --timeout 15 --repeats 1 > mandelbrot-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mandelbrot-benchmarks-linux
+          path: |
+            mandelbrot-tile-benchmark.json
+            mandelbrot-benchmark.json
           if-no-files-found: error
