@@ -55,7 +55,7 @@ const native = spawnSync(locate("plusminus_native_tests"), ["--list"], {
 if (native.error) throw native.error;
 assert(native.status === 0, "Cannot list native tests");
 const tests = native.stdout.trim().split(/\r?\n/).map((s) => JSON.parse(s));
-assert(tests.length === 225 && new Set(tests.map(t => t.id)).size === tests.length && tests.every((t) => t.type === "test"), "Expected 225 native tests");
+assert(tests.length === 401 && new Set(tests.map(t => t.id)).size === tests.length && tests.every((t) => t.type === "test"), "Expected 401 native tests");
 // Stage 2: each native method must execute independently and return one JSONL
 // result with matching id, PASS/FAIL status and corresponding process exit.
 for (const test of [...tests.filter(t => !t.slow).slice(0, 3), ...["language_contract","math_contract","vm_contract","graphics_contract","scientific_contract"].map(group => { const test=tests.find(t=>t.group===group); if(!test) throw new Error("Missing test group: "+group); return test; })]) {
@@ -71,4 +71,4 @@ for (const test of [...tests.filter(t => !t.slow).slice(0, 3), ...["language_con
   assert(result.status === "PASS" && one.status === 0,
     "Process exit must match native result: " + test.id);
 }
-console.log("Native smoke: run/compile/profile/trace, compiler errors, 225 manifest IDs and isolated test protocol passed");
+console.log("Native smoke: run/compile/profile/trace, compiler errors, 401 manifest IDs and isolated test protocol passed");
