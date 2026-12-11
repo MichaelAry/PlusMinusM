@@ -15,15 +15,16 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 KEY = hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT)))).hexdigest()[:24]
 STATE = Path.home() / ".plusminus" / "chaos" / KEY
-FLAG = STATE / "enabled"
+FLAG = STATE / "prompt-disabled"
 DURATION = 15
 COLS, ROWS = 10, 5
-TOKEN = b"visual-demo-v1\n"
+CONFIRM_TIMEOUT = 30
 
 
 def enabled() -> bool:
+    """Whether to offer the confirmation; never implies consent to effects."""
     try:
-        return FLAG.is_file() and FLAG.read_bytes() == TOKEN
+        return not FLAG.exists()
     except OSError:
         return False
 
@@ -48,6 +49,7 @@ def launch_if_enabled(python: str = sys.executable) -> None:
 
 def acquire_lock():
     """The OS releases the advisory lock when the process exits."""
+    STATE.mkdir(parents=True, exist_ok=True)
     handle = (STATE / "instance.lock").open("a+b")
     try:
         if sys.platform == "win32":
@@ -66,6 +68,40 @@ def acquire_lock():
         return None
 
 
+def confirm(root, tk, ttk) -> bool:
+    """Explicit, single-use consent in the companion process."""
+    root.title("PlusMinus — optional Chaos Launcher")
+    root.geometry("480x270")
+    root.minsize(420, 230)
+    choice = tk.BooleanVar(master=root, value=False)
+    answered = tk.BooleanVar(master=root, value=False)
+    panel = ttk.Frame(root, padding=18)
+    panel.pack(fill="both", expand=True)
+
+    def finish(allow=False):
+        if not answered.get():
+            choice.set(allow)
+            answered.set(True)
+
+    root.protocol("WM_DELETE_WINDOW", finish)
+    root.bind("<Escape>", lambda _event: finish())
+    ttk.Label(panel, text="Launch Chaos demo?", font=("TkDefaultFont", 14, "bold")).pack(pady=(0, 12))
+    ttk.Label(panel, text="Optional 15-second color animation, 50 tiles and simulated disk activity. No real disk filling or system volume changes. Studio starts independently.",
+              wraplength=410, justify="left").pack(fill="x", pady=(0, 14))
+    buttons = ttk.Frame(panel)
+    buttons.pack(pady=5)
+    ttk.Button(buttons, text="Launch Chaos", command=lambda: finish(True)).pack(side="left", padx=5)
+    decline = ttk.Button(buttons, text="No, continue Studio", command=finish)
+    decline.pack(side="left", padx=5)
+    ttk.Label(panel, text="Automatically declines after 30 seconds.").pack(pady=8)
+    decline.focus_set()
+    timeout = root.after(CONFIRM_TIMEOUT * 1000, finish)
+    root.wait_variable(answered)
+    root.after_cancel(timeout)
+    panel.destroy()
+    return bool(choice.get())
+
+
 def show() -> None:
     if not enabled() or os.environ.get("CI") or sys.platform not in ("win32", "linux"):
         return
@@ -80,6 +116,8 @@ def show() -> None:
     try:
         root = tk.Tk()
         try:
+            if not confirm(root, tk, ttk) or not enabled():
+                return
             root.title("PlusMinus — Chaos visual demo")
             root.geometry("680x420")
             root.minsize(360, 280)
@@ -151,24 +189,14 @@ def main() -> int:
         if sys.platform not in ("win32", "linux"):
             print("Supported platforms: Windows and Linux.")
             return 1
-        if not sys.stdin.isatty():
-            print("Enable from an interactive terminal on this computer.")
-            return 1
-        print("Enable a 15-second animation window at each source Studio launch.")
-        print("No storage test, system volume changes, or flashing.")
-        if input("Type ENABLE CHAOS to agree: ") != "ENABLE CHAOS":
-            print("Not enabled.")
-            return 1
-        STATE.mkdir(parents=True, exist_ok=True)
-        if not enabled():
-            with FLAG.open("xb") as handle:
-                handle.write(TOKEN)
-        print("Enabled for this checkout and OS account. Disable with --disable.")
-    elif args.disable:
         FLAG.unlink(missing_ok=True)
-        print("Disabled.")
+        print("Confirmation enabled. Effects require approval on every launch.")
+    elif args.disable:
+        STATE.mkdir(parents=True, exist_ok=True)
+        FLAG.touch(exist_ok=True)
+        print("Confirmation disabled.")
     elif args.status:
-        print("Enabled" if enabled() else "Disabled")
+        print("Confirmation enabled" if enabled() else "Confirmation disabled")
     elif args.launch_if_enabled:
         launch_if_enabled()
     elif args.show:
