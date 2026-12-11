@@ -1,0 +1,14 @@
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/Experimental.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/Nightly.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/Continuous.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/NightlyMemoryCheck.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_core.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_runner.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_core_smoke.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_drawer_smoke.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_raster_transport_smoke.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_raster_vm_smoke.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/plusminus_native_tests.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/RUN_TESTS.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/ALL_BUILD.dir
+C:/Users/michael/Documents/PlusMinus/build/studio5-auto-windows/CMakeFiles/ZERO_CHECK.dir

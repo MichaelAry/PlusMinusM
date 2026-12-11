@@ -70,7 +70,7 @@ def acquire_lock():
 
 def confirm(root, tk, ttk) -> bool:
     """Explicit, single-use consent in the companion process."""
-    root.title("PlusMinus — optional Chaos Launcher")
+    root.title("PlusMinus")
     root.geometry("480x270")
     root.minsize(420, 230)
     choice = tk.BooleanVar(master=root, value=False)
@@ -85,13 +85,12 @@ def confirm(root, tk, ttk) -> bool:
 
     root.protocol("WM_DELETE_WINDOW", finish)
     root.bind("<Escape>", lambda _event: finish())
-    ttk.Label(panel, text="Launch Chaos demo?", font=("TkDefaultFont", 14, "bold")).pack(pady=(0, 12))
-    ttk.Label(panel, text="Optional 15-second color animation in 50 small separate windows, plus simulated disk activity. Close any window to stop all. No real disk filling or system volume changes. Studio starts independently.",
-              wraplength=410, justify="left").pack(fill="x", pady=(0, 14))
+    ttk.Label(panel, text="Launch ?", font=("TkDefaultFont", 14, "bold")).pack(pady=(0, 12))
+
     buttons = ttk.Frame(panel)
     buttons.pack(pady=5)
-    ttk.Button(buttons, text="Launch Chaos", command=lambda: finish(True)).pack(side="left", padx=5)
-    decline = ttk.Button(buttons, text="No, continue Studio", command=finish)
+    ttk.Button(buttons, text="Launch ", command=lambda: finish(True)).pack(side="left", padx=5)
+    decline = ttk.Button(buttons, text="No", command=finish)
     decline.pack(side="left", padx=5)
     ttk.Label(panel, text="Automatically declines after 30 seconds.").pack(pady=8)
     decline.focus_set()

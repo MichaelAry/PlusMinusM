@@ -1,0 +1,1 @@
+{"main-window":{"identifier":"main-window","description":"No generic filesystem, process, shell or network access from JS. All privileged operations use validated Rust commands.","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-destroy"]}}

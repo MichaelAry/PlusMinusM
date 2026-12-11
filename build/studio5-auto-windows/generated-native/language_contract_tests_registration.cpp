@@ -1,0 +1,65 @@
+#include "tests/cpp/language_contract_tests.cpp"
+#include "registry.hpp"
+namespace {
+const bool registered = []() {
+    pmtests::add("LanguageContract.UnaryBeforePower", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.UnaryBeforePower(); }, false);
+    pmtests::add("LanguageContract.NegativeExponent", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.NegativeExponent(); }, false);
+    pmtests::add("LanguageContract.NestedPower", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.NestedPower(); }, false);
+    pmtests::add("LanguageContract.NegativeRemainder", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.NegativeRemainder(); }, false);
+    pmtests::add("LanguageContract.FractionalLiteral", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.FractionalLiteral(); }, false);
+    pmtests::add("LanguageContract.CommentBetweenTokens", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.CommentBetweenTokens(); }, false);
+    pmtests::add("LanguageContract.LineComment", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.LineComment(); }, false);
+    pmtests::add("LanguageContract.UnknownVariable", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.UnknownVariable(); }, false);
+    pmtests::add("LanguageContract.UnknownNumericCall", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.UnknownNumericCall(); }, false);
+    pmtests::add("LanguageContract.CaseSensitive", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.CaseSensitive(); }, false);
+    pmtests::add("LanguageContract.TypePrefix", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.TypePrefix(); }, false);
+    pmtests::add("LanguageContract.MultipleAssignment", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MultipleAssignment(); }, false);
+    pmtests::add("LanguageContract.EagerAnd", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.EagerAnd(); }, false);
+    pmtests::add("LanguageContract.EmptyArrayTruthy", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.EmptyArrayTruthy(); }, false);
+    pmtests::add("LanguageContract.EmptyStringFalse", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.EmptyStringFalse(); }, false);
+    pmtests::add("LanguageContract.ComplexTruthy", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ComplexTruthy(); }, false);
+    pmtests::add("LanguageContract.DynamicScope", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.DynamicScope(); }, false);
+    pmtests::add("LanguageContract.DynamicAssignment", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.DynamicAssignment(); }, false);
+    pmtests::add("LanguageContract.ParameterShadow", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ParameterShadow(); }, false);
+    pmtests::add("LanguageContract.MissingArgument", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MissingArgument(); }, false);
+    pmtests::add("LanguageContract.ExtraArgument", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ExtraArgument(); }, false);
+    pmtests::add("LanguageContract.ForwardCall", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ForwardCall(); }, false);
+    pmtests::add("LanguageContract.MutualRecursion", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MutualRecursion(); }, false);
+    pmtests::add("LanguageContract.ImplicitReturn", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ImplicitReturn(); }, false);
+    pmtests::add("LanguageContract.BareReturn", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.BareReturn(); }, false);
+    pmtests::add("LanguageContract.LastDefinitionWins", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.LastDefinitionWins(); }, false);
+    pmtests::add("LanguageContract.BuiltinPrecedence", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.BuiltinPrecedence(); }, false);
+    pmtests::add("LanguageContract.FractionalIndex", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.FractionalIndex(); }, false);
+    pmtests::add("LanguageContract.FractionalSize", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.FractionalSize(); }, false);
+    pmtests::add("LanguageContract.ResizeAlias", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ResizeAlias(); }, false);
+    pmtests::add("LanguageContract.ArrayArgumentAlias", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ArrayArgumentAlias(); }, false);
+    pmtests::add("LanguageContract.ReturnArrayAlias", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ReturnArrayAlias(); }, false);
+    pmtests::add("LanguageContract.ScalarCopy", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ScalarCopy(); }, false);
+    pmtests::add("LanguageContract.ResizeTruncation", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ResizeTruncation(); }, false);
+    pmtests::add("LanguageContract.ZeroLength", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ZeroLength(); }, false);
+    pmtests::add("LanguageContract.BlockNotScope", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.BlockNotScope(); }, false);
+    pmtests::add("LanguageContract.NegativeIndex", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.NegativeIndex(); }, false);
+    pmtests::add("LanguageContract.IndexAtLength", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.IndexAtLength(); }, false);
+    pmtests::add("LanguageContract.IndexNaN", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.IndexNaN(); }, false);
+    pmtests::add("LanguageContract.IndexInf", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.IndexInf(); }, false);
+    pmtests::add("LanguageContract.StoreOutsideArray", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.StoreOutsideArray(); }, false);
+    pmtests::add("LanguageContract.NegativeSize", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.NegativeSize(); }, false);
+    pmtests::add("LanguageContract.InfiniteSize", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.InfiniteSize(); }, false);
+    pmtests::add("LanguageContract.InvalidResize", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.InvalidResize(); }, false);
+    pmtests::add("LanguageContract.LenWrongType", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.LenWrongType(); }, false);
+    pmtests::add("LanguageContract.LenWrongArity", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.LenWrongArity(); }, false);
+    pmtests::add("LanguageContract.StringArithmetic", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.StringArithmetic(); }, false);
+    pmtests::add("LanguageContract.ComplexOrdering", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ComplexOrdering(); }, false);
+    pmtests::add("LanguageContract.ComplexModulo", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.ComplexModulo(); }, false);
+    pmtests::add("LanguageContract.MissingParenthesis", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MissingParenthesis(); }, false);
+    pmtests::add("LanguageContract.MissingOperand", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MissingOperand(); }, false);
+    pmtests::add("LanguageContract.UnclosedBlock", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.UnclosedBlock(); }, false);
+    pmtests::add("LanguageContract.InvalidCharacter", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.InvalidCharacter(); }, false);
+    pmtests::add("LanguageContract.MissingFunctionParen", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.MissingFunctionParen(); }, false);
+    pmtests::add("LanguageContract.PrintZeroAndEmpty", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.PrintZeroAndEmpty(); }, false);
+    pmtests::add("LanguageContract.PrintArray", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.PrintArray(); }, false);
+    pmtests::add("LanguageContract.PrintString", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.PrintString(); }, false);
+    pmtests::add("LanguageContract.StringReturn", "language_contract", "tests/cpp/language_contract_tests.cpp", [](){ ParserTests::LanguageContract instance; instance.StringReturn(); }, false);
+    return true;
+}();
+}

@@ -1,0 +1,61 @@
+#include "tests/cpp/arithmetic_tests.cpp"
+#include "registry.hpp"
+namespace {
+const bool registered = []() {
+    pmtests::add("Arithmetic.Add", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Add(); }, false);
+    pmtests::add("Arithmetic.Sub", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Sub(); }, false);
+    pmtests::add("Arithmetic.Mul", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Mul(); }, false);
+    pmtests::add("Arithmetic.Div", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Div(); }, false);
+    pmtests::add("Arithmetic.Mod", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Mod(); }, false);
+    pmtests::add("Arithmetic.Pow", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Pow(); }, false);
+    pmtests::add("Arithmetic.Zero", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Zero(); }, false);
+    pmtests::add("Arithmetic.Neg", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Neg(); }, false);
+    pmtests::add("Arithmetic.Float", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Arithmetic instance; instance.Float(); }, false);
+    pmtests::add("Precedence.MulOverAdd", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.MulOverAdd(); }, false);
+    pmtests::add("Precedence.MulOverSub", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.MulOverSub(); }, false);
+    pmtests::add("Precedence.DivOverAdd", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.DivOverAdd(); }, false);
+    pmtests::add("Precedence.PowOverMul", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.PowOverMul(); }, false);
+    pmtests::add("Precedence.PowOverAdd", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.PowOverAdd(); }, false);
+    pmtests::add("Precedence.PowOverDiv", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.PowOverDiv(); }, false);
+    pmtests::add("Precedence.Mixed", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.Mixed(); }, false);
+    pmtests::add("Precedence.Mixed2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.Mixed2(); }, false);
+    pmtests::add("Precedence.Mixed3", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.Mixed3(); }, false);
+    pmtests::add("Precedence.ParensChangeOrder", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.ParensChangeOrder(); }, false);
+    pmtests::add("Precedence.ParensChangeOrder2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.ParensChangeOrder2(); }, false);
+    pmtests::add("Precedence.DeepParens", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Precedence instance; instance.DeepParens(); }, false);
+    pmtests::add("Associativity.SubLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.SubLeft(); }, false);
+    pmtests::add("Associativity.DivLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.DivLeft(); }, false);
+    pmtests::add("Associativity.ModLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.ModLeft(); }, false);
+    pmtests::add("Associativity.AddLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.AddLeft(); }, false);
+    pmtests::add("Associativity.MulLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.MulLeft(); }, false);
+    pmtests::add("Associativity.MixedLeft", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.MixedLeft(); }, false);
+    pmtests::add("Associativity.PowRight", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.PowRight(); }, false);
+    pmtests::add("Associativity.PowRight2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.PowRight2(); }, false);
+    pmtests::add("Associativity.PowExplicit", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.PowExplicit(); }, false);
+    pmtests::add("Associativity.PowRightBig", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.PowRightBig(); }, false);
+    pmtests::add("Associativity.ParensSub", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.ParensSub(); }, false);
+    pmtests::add("Associativity.ParensDiv", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Associativity instance; instance.ParensDiv(); }, false);
+    pmtests::add("Comparison.LessTrue", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.LessTrue(); }, false);
+    pmtests::add("Comparison.LessFalse", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.LessFalse(); }, false);
+    pmtests::add("Comparison.LessEqual", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.LessEqual(); }, false);
+    pmtests::add("Comparison.GreaterTrue", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.GreaterTrue(); }, false);
+    pmtests::add("Comparison.GreaterFalse", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.GreaterFalse(); }, false);
+    pmtests::add("Comparison.GreaterEq", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.GreaterEq(); }, false);
+    pmtests::add("Comparison.CompareExpr", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.CompareExpr(); }, false);
+    pmtests::add("Comparison.CompareExpr2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.CompareExpr2(); }, false);
+    pmtests::add("Comparison.CompareChain", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.CompareChain(); }, false);
+    pmtests::add("Comparison.CompareChain2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::Comparison instance; instance.CompareChain2(); }, false);
+    pmtests::add("LogicalAnd.TrueTrue", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.TrueTrue(); }, false);
+    pmtests::add("LogicalAnd.TrueFalse", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.TrueFalse(); }, false);
+    pmtests::add("LogicalAnd.FalseTrue", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.FalseTrue(); }, false);
+    pmtests::add("LogicalAnd.FalseFalse", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.FalseFalse(); }, false);
+    pmtests::add("LogicalAnd.NonZero", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.NonZero(); }, false);
+    pmtests::add("LogicalAnd.Chain", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.Chain(); }, false);
+    pmtests::add("LogicalAnd.ChainFalse", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.ChainFalse(); }, false);
+    pmtests::add("LogicalAnd.WithComparisons", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.WithComparisons(); }, false);
+    pmtests::add("LogicalAnd.WithComparisons2", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.WithComparisons2(); }, false);
+    pmtests::add("LogicalAnd.AndLowestPrecedence", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.AndLowestPrecedence(); }, false);
+    pmtests::add("LogicalAnd.AndLowerThanCompare", "arithmetic", "tests/cpp/arithmetic_tests.cpp", [](){ ParserTests::LogicalAnd instance; instance.AndLowerThanCompare(); }, false);
+    return true;
+}();
+}
