@@ -4,7 +4,7 @@ Append one entry for every code/config/infrastructure/docs change or coherent PR
 
 ## 2026-12-11 — Optional Chaos visual launcher
 
-- Added scripts/chaos_launcher.py, integrated via launch.py and Studio 5 Linux/Windows bootstraps. Each normal source launch offers nonblocking graphical confirmation in the companion process; only explicit approval activates the animation. Decline/close/Esc/30-second timeout skips it; --disable suppresses the offer. Both IDEs and interpreter unchanged; no bulk file writes, volume overrides or rapid flashing.
+- Added scripts/chaos_launcher.py, integrated via launch.py and Studio 5 Linux/Windows bootstraps. Each normal source launch offers nonblocking graphical confirmation in the companion process; only explicit approval activates the animation. Decline/close/Esc/30-second timeout skips it; --disable suppresses the offer. After approval, the companion creates 50 small independent Tk windows (plus control), requests mapping in one event-loop turn, and animates gradual color transitions. All close together via Esc, any window close, or 15-second timeout. Both IDEs and interpreter unchanged; no bulk file writes, volume overrides or rapid flashing.
 - See [operations](OPERATIONS.md#41-optional-chaos-visual-demo-source-launchers). Desktop and automated execution: NOT RUN; manual verification remains required.
 
 ## 2026-12-11 — documentation baseline (this documentation change)
