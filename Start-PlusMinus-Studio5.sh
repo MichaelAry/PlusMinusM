@@ -170,6 +170,7 @@ with socket.socket() as listener:
     print(listener.getsockname()[1])
 PY
 )"
+python3 "$ROOT/scripts/chaos_launcher.py" --launch-if-enabled || true
 if [[ "$dev_port" == 1420 ]]; then
   npm run tauri dev
 else

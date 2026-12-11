@@ -289,6 +289,11 @@ try {
     Set-Content -LiteralPath $stamp -Value $hash -Encoding Ascii
   }
 
+  try {
+    & $python (Join-Path $root 'scripts\chaos_launcher.py') --launch-if-enabled
+  } catch {
+    Log ('Optional Chaos demo skipped: ' + $_.Exception.Message)
+  }
   Log 'Launching full Studio 5: Tauri + Rust + original C++ runner.'
   Push-Location $app
   try { Native 'npm.cmd' @('run','tauri','dev') }

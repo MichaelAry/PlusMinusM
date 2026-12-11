@@ -2,6 +2,11 @@
 
 Append one entry for every code/config/infrastructure/docs change or coherent PR. Date, revision/PR, summary, paths and canonical doc, behavior/compatibility, actual verification and open risks. For minor changes a single line is sufficient. Keep newest entries first; link to old entries and archived prompt records rather than copy large specs.
 
+## 2026-12-11 — Optional Chaos visual launcher
+
+- Added scripts/chaos_launcher.py, integrated via launch.py and Studio 5 Linux/Windows bootstraps. Each normal source launch offers nonblocking graphical confirmation in the companion process; only explicit approval activates the animation. Decline/close/Esc/30-second timeout skips it; --disable suppresses the offer. Both IDEs and interpreter unchanged; no bulk file writes, volume overrides or rapid flashing.
+- See [operations](OPERATIONS.md#41-optional-chaos-visual-demo-source-launchers). Desktop and automated execution: NOT RUN; manual verification remains required.
+
 ## 2026-12-11 — documentation baseline (this documentation change)
 
 - Added canonical technical index, language/bytecode/VM reference, Studio and protocol map, scientific algorithms, operations, verification ledger, agent documentation policy.

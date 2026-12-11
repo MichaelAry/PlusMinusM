@@ -77,6 +77,20 @@ npm run tauri build
 
 [Studio 5 workflow](../../.github/workflows/studio5.yml) собирает Windows/Linux/Intel macOS x64; Windows MSI, Linux deb имеют отдельные smoke; реальные desktop interactions/rollback — [cutover checklist](../migration/PRE_CUTOVER_VERIFICATION.md). Не переключать default launcher из-за зелёного CI без приёмки.
 
+## 4.1. Optional Chaos visual demo (source launchers)
+
+Effects off until explicitly approved at each launch. A confirmation window is offered by default. Windows 10/11 and Linux desktop with Tk/X11 (GNOME Wayland requires XWayland). No new required dependency; if Tk/display is unavailable the demo is skipped. On Ubuntu install `python3-tk` separately only if desired. From the checkout, use:
+
+~~~sh
+python3 scripts/chaos_launcher.py --enable
+python3 scripts/chaos_launcher.py --status
+python3 scripts/chaos_launcher.py --disable
+~~~
+
+On Windows use `py -3` instead of `python3`. The companion process offers Launch Chaos or No, continue Studio at each normal source launch. Closing, Esc or 30 seconds without an answer declines. Studio does not wait for the answer. --disable suppresses the confirmation for the current account and checkout; --enable restores it but never grants consent. The local suppression flag under ~/.plusminus/chaos is not tracked by Git; any old enabled flag is ignored. Studio 4 launch.py and both Studio 5 source bootstraps start an independent optional Python process after normal prerequisites/build; no effects during check/build-only/test/safe-mode, CI, or packaged/direct Tauri starts. macOS is not enabled. The demo has 50 smoothly changing tiles in one ordinary window; it closes after 15 seconds or via Esc/Close and does not force focus. The sound button uses the normal system bell only on request. The 3 GB indicator is explicitly simulated: no bulk disk write, volume modification, or rapid flashes. An OS advisory lock prevents duplicate demos. Disable stops future demos and a running demo checks the flag on its next frame. The only persistent files are the tiny consent/lock files. Failure is non-fatal for Studio.
+
+Verification: NOT RUN on Windows 10/11 or Ubuntu GNOME. Manual acceptance: each default source launch offers confirmation without blocking Studio; decline, close or wait 30 seconds and verify no effects; approve and verify Esc closes demo; check/CI/safe mode skip it; disable suppresses confirmation, enable restores it. Run existing launcher tests with `python3 -m unittest discover -s tools -p 'test_launcher.py'`.
+
 ## 5. Диагностический маршрут
 
 | Симптом | Проверить сначала | Не делать |

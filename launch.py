@@ -311,7 +311,14 @@ def main() -> int:
         return 0
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         raise LaunchError("No graphical session detected (DISPLAY/WAYLAND_DISPLAY is unset).")
-    run_studio(ensure_gui_python(install=not args.no_install), safe_mode=args.safe_mode)
+    gui_python = ensure_gui_python(install=not args.no_install)
+    if not args.safe_mode:
+        try:
+            from scripts.chaos_launcher import launch_if_enabled
+            launch_if_enabled(gui_python)
+        except Exception as error:
+            log(f"Optional Chaos demo skipped: {error}")
+    run_studio(gui_python, safe_mode=args.safe_mode)
     return 0
 
 
