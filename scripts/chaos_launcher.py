@@ -86,7 +86,7 @@ def confirm(root, tk, ttk) -> bool:
     root.protocol("WM_DELETE_WINDOW", finish)
     root.bind("<Escape>", lambda _event: finish())
     ttk.Label(panel, text="Launch Chaos demo?", font=("TkDefaultFont", 14, "bold")).pack(pady=(0, 12))
-    ttk.Label(panel, text="Optional 15-second color animation, 50 tiles and simulated disk activity. No real disk filling or system volume changes. Studio starts independently.",
+    ttk.Label(panel, text="Optional 15-second color animation in 50 small separate windows, plus simulated disk activity. Close any window to stop all. No real disk filling or system volume changes. Studio starts independently.",
               wraplength=410, justify="left").pack(fill="x", pady=(0, 14))
     buttons = ttk.Frame(panel)
     buttons.pack(pady=5)
@@ -119,23 +119,41 @@ def show() -> None:
             if not confirm(root, tk, ttk) or not enabled():
                 return
             root.title("PlusMinus — Chaos visual demo")
-            root.geometry("680x420")
-            root.minsize(360, 280)
+            root.geometry("520x200")
+            root.minsize(360, 160)
             root.protocol("WM_DELETE_WINDOW", root.destroy)
             root.bind("<Escape>", lambda _event: root.destroy())
             # No focus forcing, always-on-top, fullscreen, or input interception.
             tk.Label(root, text="ENTROPY DEPARTMENT", font=("TkDefaultFont", 16, "bold")).pack(pady=5)
-            tk.Label(root, text="50 animated tiles | Esc / Close to stop").pack()
-            canvas = tk.Canvas(root, bg="#34363d", highlightthickness=0)
-            canvas.pack(fill="both", expand=True, padx=10, pady=8)
+            tk.Label(root, text="50 separate windows | Esc / Close to stop all").pack()
             rng = random.Random()
             # Similar luminance muted colors, smoothly interpolated over seconds.
             palette = [(96, 123, 142), (112, 132, 108), (140, 113, 143),
                        (142, 121, 93), (111, 121, 151), (131, 118, 116)]
-            tiles = []
-            for _ in range(COLS * ROWS):
-                tiles.append((canvas.create_rectangle(0, 0, 0, 0, width=0),
-                              rng.choice(palette), rng.choice(palette), rng.uniform(0, 6.28)))
+            windows = []
+            root.update_idletasks()
+            screen_w, screen_h = root.winfo_screenwidth(), root.winfo_screenheight()
+            cell_w = max(1, screen_w // COLS)
+            cell_h = max(1, screen_h // ROWS)
+            width = max(40, min(110, cell_w - 22))
+            height = max(24, min(64, cell_h - 48))
+            for index in range(COLS * ROWS):
+                window = tk.Toplevel(root)
+                window.withdraw()
+                window.title(f"Chaos {index + 1:02d}")
+                window.resizable(False, False)
+                x = min(max(0, screen_w - width - 12), (index % COLS) * cell_w)
+                y = min(max(0, screen_h - height - 64), (index // COLS) * cell_h)
+                window.geometry(f"{width}x{height}+{x}+{y}")
+                window.protocol("WM_DELETE_WINDOW", root.destroy)
+                window.bind("<Escape>", lambda _event: root.destroy())
+                first, second = rng.sample(palette, 2)
+                window.configure(bg="#%02x%02x%02x" % first)
+                windows.append((window, first, second, rng.uniform(0, 6.28)))
+            # Prepare all windows before requesting mapping in the same event-loop turn.
+            # The window manager may stagger or reposition them; do not fight it.
+            for window, *_ in windows:
+                window.deiconify()
             status = tk.StringVar(value="SIMULATION: 0 / 3.00 GB (no disk writes)")
             tk.Label(root, textvariable=status).pack()
             progress = ttk.Progressbar(root, maximum=100, mode="determinate")
@@ -152,15 +170,10 @@ def show() -> None:
                 if elapsed >= DURATION or not enabled():
                     root.destroy()
                     return
-                width = max(canvas.winfo_width(), 1) / COLS
-                height = max(canvas.winfo_height(), 1) / ROWS
-                for index, (item, first, second, phase) in enumerate(tiles):
+                for window, first, second, phase in windows:
                     mix = (1 + math.sin(elapsed * 0.7 + phase)) / 2
                     rgb = tuple(round(a + (b - a) * mix) for a, b in zip(first, second))
-                    x, y = index % COLS, index // COLS
-                    canvas.coords(item, x * width + 2, y * height + 2,
-                                  (x + 1) * width - 2, (y + 1) * height - 2)
-                    canvas.itemconfigure(item, fill="#%02x%02x%02x" % rgb)
+                    window.configure(bg="#%02x%02x%02x" % rgb)
                 fraction = min(elapsed / 8, 1)
                 progress["value"] = fraction * 100
                 status.set(f"SIMULATION: {fraction * 3:.2f} / 3.00 GB (no disk writes)")
