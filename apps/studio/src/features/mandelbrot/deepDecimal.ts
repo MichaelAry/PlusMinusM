@@ -95,7 +95,7 @@ export function zoomRequest(r:DeepRequest,x:number,y:number,inward:boolean,choic
   const re=formatFixed(parseFixed(anchor.re,p)-next*ox/2n,p);
   const im=formatFixed(parseFixed(anchor.im,p)-next*oy/2n,p),scale=formatFixed(next,p);
   const precision=choosePrecision(re,im,scale,choice);
-  return adaptiveRequest({...r,center_re:re,center_im:im,scale,precision},choice);
+  return adaptiveRequest({...r,center_re:re,center_im:im,scale,precision},choice,inward);
 }
 export function panRequest(r:DeepRequest,dx:number,dy:number,choice:PrecisionChoice):DeepRequest{
   if(!Number.isSafeInteger(dx)||!Number.isSafeInteger(dy))throw Error("Invalid pan");
