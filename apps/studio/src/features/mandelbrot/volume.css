@@ -1,0 +1,10 @@
+.volume-panel .mb-stage canvas { cursor: grab; }
+.volume-panel .mb-stage canvas:active { cursor: grabbing; }
+.volume-back { margin-left: auto; }
+.volume-controls label { display: flex; align-items: center; gap: 5px; }
+.volume-controls input { width: 76px; padding: 0; accent-color: #d4905d; }
+.volume-controls output { min-width: 3ch; font-variant-numeric: tabular-nums; }
+.volume-footer progress { accent-color: #d4905d; width: min(120px, 22vw); }
+.volume-hint { margin-left: auto; }
+.volume-alert { padding: 7px 10px; color: #efafa6; }
+.volume-workers span { min-width: 13ch; font-variant-numeric: tabular-nums; }

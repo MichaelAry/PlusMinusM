@@ -2,6 +2,34 @@
 
 Append one entry for every code/config/infrastructure/docs change or coherent PR. Date, revision/PR, summary, paths and canonical doc, behavior/compatibility, actual verification and open risks. For minor changes a single line is sufficient. Keep newest entries first; link to old entries and archived prompt records rather than copy large specs.
 
+## 2026-12-12 — Shimanski Fractal
+
+Добавлен объёмный фрактал со скрученными каналами, рекурсией по октантам и регулировкой глубины. [Формула и настройки](SCIENTIFIC.md#shimanski-fractal). [Проверка](VERIFICATION.md#shimanski-fractal-2026-12-12).
+
+## 2026-12-12 — Дополнительные фракталы и карта потоков
+
+3D Fractal Explorer получил Mandelbox, губку Менгера и раскраску по реальным CPU Workers. Старая панель 3D surfaces удалена. [Режимы рендера](SCIENTIFIC.md#11-объёмные-фракталы-с-рендером-по-тайлам). [Проверки](VERIFICATION.md#фракталы-и-раскраска-потоков-2026-12-12).
+
+## 2026-12-12 — Объёмные фракталы
+
+Mandelbrot Explorer открывает отдельный GPU-рендер Mandelbulb и Quaternion Julia на Three.js. Предпросмотр уточняется тайлами по мере расчёта. [Математика, настройки и ограничения](SCIENTIFIC.md#11-объёмные-фракталы-с-рендером-по-тайлам). [Проверки](VERIFICATION.md#объёмные-фракталы-2026-12-12).
+
+## 2026-12-12 — Переход на Tauri
+
+Из рабочего дерева удалены Qt/Tkinter IDE, Python-загрузчик, инструменты сборки PyInstaller и Qt workflow. Стандартные ярлыки запускают Studio 5. C++ runner перенесён в src/cli/runner.cpp. Rust и stage-native.mjs учитывают его в отпечатке исходников. [Запуск и совместимость](OPERATIONS.md#3-выбор-точки-входа). [Проверки](VERIFICATION.md#удаление-qt-2026-12-12).
+
+## 2026-12-12 — Соседи при масштабировании
+
+В классе геометрических моделей прежней панели исправлена потеря соседей при переходе на новый уровень губки Менгера и тетраэдра Серпинского. [Окно детализации](SCIENTIFIC.md#10-наблюдение-за-тайлами-и-углубление-в-3d) и [проверки](VERIFICATION.md#соседи-3d-2026-12-12). IPC и форматы данных прежние.
+
+## 2026-12-12 — Многопоточная отрисовка и фракталы
+
+В рабочем дереве на базе `08ea170` появились [Drawing](../PLOT_PROTOCOL.md#просмотр-потоков-в-studio-5), [карта исполнителей, 3D-воспроизведение, рекурсивные фигуры и Deep Zoom рельефа](SCIENTIFIC.md#10-наблюдение-за-тайлами-и-углубление-в-3d). Форматы данных сохранены. [Проверки](VERIFICATION.md#потоки-и-фракталы-2026-12-12).
+
+## 2026-12-12 — Studio 5 и 3D-графики
+
+На базе `08ea170` добавлены [поверхности Three.js](SCIENTIFIC.md#9-интерактивные-поверхности-studio-5), убрана лишняя копия тайлов, добавлен [краткий список истории](PROTOCOLS.md#сводка-запусков-studio-5). [Linux launcher и Cargo](OPERATIONS.md#перенос-проекта-на-linux) учитывают перенос дерева проекта и сборку настольного бинарника. В Rust убраны неиспользуемые импорты, видимость Chunk согласована с Message::Tile. [Проверки](VERIFICATION.md#studio-5-3d-2026-12-12).
+
 ## 2026-12-11 — Optional Chaos visual launcher
 
 - Added scripts/chaos_launcher.py, integrated via launch.py and Studio 5 Linux/Windows bootstraps. Each normal source launch offers nonblocking graphical confirmation in the companion process; only explicit approval activates the animation. Decline/close/Esc/30-second timeout skips it; --disable suppresses the offer. After approval, the companion creates 50 small independent Tk windows (plus control), requests mapping in one event-loop turn, and animates gradual color transitions. All close together via Esc, any window close, or 15-second timeout. Both IDEs and interpreter unchanged; no bulk file writes, volume overrides or rapid flashing.

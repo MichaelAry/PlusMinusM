@@ -20,7 +20,7 @@
 | [builtins.hpp](../../src/vm/builtins.hpp), [builtins.cpp](../../src/vm/builtins.cpp) | I/O, arrays, plot/emit, lock stripes, BuiltinContext |
 | [plot.hpp](../../include/plusminus/plot.hpp), [raster.hpp](../../include/plusminus/raster.hpp) | Bounded data capture and serialization |
 | [api.cpp](../../src/api.cpp), [api.hpp](../../include/plusminus/api.hpp) | C++ convenience wrappers |
-| [runner.cpp](../../ide/runner.cpp) | CLI JSON adapter, listing, diagnostics and timings |
+| [runner.cpp](../../src/cli/runner.cpp) | CLI JSON adapter, listing, diagnostics and timings |
 
 ## 2. Компиляция
 

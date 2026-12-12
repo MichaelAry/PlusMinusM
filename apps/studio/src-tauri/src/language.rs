@@ -1,4 +1,4 @@
-//! Language Lab source anchors correspond to ide/internals.py, without
+//! Language Lab source anchors locate the current C++ implementation, without
 //! requiring changes to the C++ compiler or VM.
 use serde::{Deserialize,Serialize};
 use sha2::{Digest,Sha256};
@@ -51,7 +51,7 @@ pub fn targets(root:&Path,keyword:&str)->Result<Vec<Target>,String>{
   Ok(rows)
 }
 pub fn checkout(root:&Path)->bool{
- ["CMakeLists.txt","ide/runner.cpp","include/plusminus/api.hpp",
+ ["CMakeLists.txt","src/cli/runner.cpp","include/plusminus/api.hpp",
   "src/compiler/statements.cpp","src/vm/executor.cpp"].iter()
   .all(|p|root.join(p).is_file())
 }
@@ -99,7 +99,7 @@ pub fn build_fingerprint(root:&Path)->Result<String,String>{
       digest.update(fs::read(&p).map_err(|e|e.to_string())?);
     }
   }
-  for relative in ["CMakeLists.txt","ide/CMakeLists.txt","ide/runner.cpp",
+  for relative in ["CMakeLists.txt",
     "Parser.h","tools/generate_native_tests.py"] {
     let p=root.join(relative);
     if p.is_file(){

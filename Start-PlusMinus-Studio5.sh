@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Self-bootstrapping Windows/Linux Stage 5 candidate: Linux x64 entrypoint.
-# Does not overwrite the Qt launcher, user files, or the C++ interpreter.
+# Leaves user files and the C++ interpreter sources untouched.
 set -Eeuo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 APP="$ROOT/apps/studio"
@@ -142,6 +142,11 @@ fi
   die 'A graphical X11/Wayland desktop session is required.'
 
 log 'Configuring and building the unchanged native C++20 sidecars.'
+# CMake caches absolute paths. Preserve an older checkout's build after a move.
+if [[ -f "$BUILD/CMakeCache.txt" ]] &&
+   ! grep -Fx "CMAKE_HOME_DIRECTORY:INTERNAL=$ROOT" "$BUILD/CMakeCache.txt" >/dev/null; then
+  BUILD="$BUILD-$(printf '%s' "$ROOT" | sha256sum | cut -c1-12)"
+fi
 cmake -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$BUILD" --config Release --parallel 2
 [[ -x "$BUILD/plusminus_runner" && -x "$BUILD/plusminus_native_tests" ]] ||

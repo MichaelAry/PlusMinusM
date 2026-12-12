@@ -1,5 +1,7 @@
 # PlusMinus Studio 5 — cutover acceptance checklist
 
+> Historical migration record. Current checkouts launch Studio 5. For launch commands and prerequisites, see the [Studio guide](../../apps/studio/README.md). To run a historical Qt acceptance scenario, use a checkout containing Studio 4.
+
 Use this checklist for a candidate checkout and its installed packages.
 Desktop acceptance covers Windows and Linux x64. The Qt and Studio 5
 workflows also build on Intel macOS.

@@ -19,7 +19,7 @@ fn category(relative:&str)->Result<&'static str,String>{
    Some("cpp"|"hpp"|"h")=>{
        let allowed=relative.starts_with("src/")||relative.starts_with("include/")||
          relative.starts_with("tests/cpp/")||relative.starts_with("tests/portable/")||
-         relative=="ide/runner.cpp"||relative=="Parser.h";
+         relative=="src/cli/runner.cpp"||relative=="Parser.h";
        if !allowed{return Err("C++ file outside language source tree".into());}
        "cpp"
    }

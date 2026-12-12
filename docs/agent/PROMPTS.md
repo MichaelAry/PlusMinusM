@@ -20,6 +20,12 @@ The compact task index below lists open tasks and recent completed tasks. Full s
 
 | Task | Status | Session | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Shimanski Fractal](prompts/2026/12/20261212-shimanski-fractal.md) | done | `20261212-shimanski-fractal-session` | 2026-12-12 |
+| [Фракталы и потоки](prompts/2026/12/20261212-four-fractals-workers.md) | done | `20261212-four-fractals-workers-session` | 2026-12-12 |
+| [Объёмные фракталы](prompts/2026/12/20261212-volume-fractals.md) | done | `20261212-volume-fractals-session` | 2026-12-12 |
+| [Удаление Qt](prompts/2026/12/20261212-retire-qt.md) | done | `20261212-retire-qt-session` | 2026-12-12 |
+| [Потоки и фракталы](prompts/2026/12/20261212-thread-fractals.md) | done | `20261212-thread-fractals-session` | 2026-12-12 |
+| [Studio 5 surfaces](prompts/2026/12/20261212-studio-surfaces.md) | done | `20261212-studio-surfaces-session` | 2026-12-12 |
 | [Настройка проектной памяти](prompts/2026/11/20261128-095654-78178c47-настройка-project-development-os-для-plusm.md) | done | `20261128-095644-98933b1e` | 2026-11-28T09:57:44Z |
 <!-- project-memory:auto:end -->
 

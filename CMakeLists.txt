@@ -28,7 +28,7 @@ else()
     target_compile_options(plusminus_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(plusminus_runner ide/runner.cpp)
+add_executable(plusminus_runner src/cli/runner.cpp)
 target_link_libraries(plusminus_runner PRIVATE plusminus_core)
 set_target_properties(plusminus_runner PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

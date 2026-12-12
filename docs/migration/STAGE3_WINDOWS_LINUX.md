@@ -1,5 +1,7 @@
 # Studio 5 Stage 3 — Windows x64 and Linux x64
 
+> Historical migration record. Current checkouts launch Studio 5. For launch commands and prerequisites, see the [Studio guide](../../apps/studio/README.md). To run a historical Qt acceptance scenario, use a checkout containing Studio 4.
+
 PR #23 merged at `97b5d2c`. PRs #24–25 and commits `8036ce1` and
 `a27a9a6` added and hardened the separate source launchers.
 Stage 3 desktop acceptance covers Windows and Linux x64. Intel macOS

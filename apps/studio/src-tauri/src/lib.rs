@@ -163,8 +163,8 @@ async fn history_overview() -> Result<Value,String>{
     tauri::async_runtime::spawn_blocking(history::overview).await.map_err(|e|e.to_string())?
 }
 #[tauri::command]
-async fn recent_runs(limit:i64)->Result<Value,String>{
-    tauri::async_runtime::spawn_blocking(move||history::recent_runs(limit))
+async fn recent_runs(limit:i64, summaries:Option<bool>)->Result<Value,String>{
+    tauri::async_runtime::spawn_blocking(move||history::recent_runs(limit, summaries.unwrap_or(false)))
        .await.map_err(|e|e.to_string())?
 }
 #[tauri::command]

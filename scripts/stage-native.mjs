@@ -60,7 +60,7 @@ function buildFingerprint() {
       }
     }
   }
-  for (const relative of ["CMakeLists.txt","ide/CMakeLists.txt","ide/runner.cpp",
+  for (const relative of ["CMakeLists.txt",
     "Parser.h","tools/generate_native_tests.py"]) {
     const file=path.join(root,relative);
     if (fs.existsSync(file)) {

@@ -205,10 +205,17 @@ node scripts/stage-native.mjs --build-dir build/studio5 --target x86_64-unknown-
 ```
 
 `stage-native.mjs` копирует sidecar'ы в `apps/studio/src-tauri/binaries/`
-и обновляет `source-fingerprint.json`. Qt-адаптер подставляет пустые
-данные рисования для старых runner'ов без поля `plot`. Studio 5 возвращает
+и обновляет `source-fingerprint.json`. Studio 5 возвращает
 исходное поле в отчёте IPC, если оно есть. [Контракт IPC](migration/IPC_CONTRACT.md).
 
 ## Scientific data snapshots (Studio 5)
 
 `emit_frame(width, height, values)` returns one row-major `u16-le` Base64 raster; `emit_series(stride, values)` returns one finite numeric series. Both accept arrays and return 0. Only the main VM thread may emit; synchronize producers before capture. The top-level `raster` and `series` are null when absent. Existing `plot` semantics, event limit and `clear()` are unchanged. See [Mandelbrot Explorer](MANDELBROT_EXPLORER.md) for validation, sizes, and the IPC contract.
+
+## Просмотр потоков в Studio 5
+
+Запустите `examples/mandelbrot.pm` в режиме Run и откройте **Results → Drawing**. [Drawing](../apps/studio/src/features/output/Drawing.tsx) воспроизводит события готового отчёта. Положение ползунка измеряется количеством событий. Интервалы между ними условные, отметок времени в протоколе нет. Доступны пауза, изменение скорости, перемотка и показ результата целиком. Выберите Thread N для отдельной кривой или All для совмещения. Легенда показывает только рисующие потоки, счётчик VM включает также главный поток.
+
+[drawingData](../apps/studio/src/features/output/drawing.ts) за O(N) вычисляет границы и отрезки с отдельным курсором plot для каждого потока. Точки point и отрезки line исходной программы не сдвигают этот курсор. При прямом ходе Canvas 2D дорисовывает новые события, при перемотке назад и изменении размера восстанавливает видимый префикс. Признак truncated вызывает предупреждение. Бинарник и формат отчёта прежние.
+
+Отдельно [Worker map и Color by CPU worker](technical/SCIENTIFIC.md#10-наблюдение-за-тайлами-и-углубление-в-3d) показывают работу планировщика 2D Mandelbrot и исполнителей объёмного рендера соответственно.

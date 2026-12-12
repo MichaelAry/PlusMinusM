@@ -18,7 +18,7 @@
 | VM/local vars/calls | vm.hpp, vm.cpp, executor.cpp | dynamic scope, recursion, return base, Math, profile/trace, native tests | CORE + LANGUAGE при semantic changes |
 | Math builtin | math.hpp, mathlib.cpp, builtins.cpp | resolve enum + dispatch + arity/types, ide/internals.py и language.rs, completions | LANGUAGE + CORE, PLOT_PROTOCOL при math/drawing |
 | Arrays/concurrency | value.hpp, executor.cpp, builtins.hpp/cpp | aliases, stripe identity, global variables, child lifetime, locks, errors | CORE + LANGUAGE |
-| Runner/report | ide/runner.cpp | Qt engine/execution_report, Rust process.rs, TS contracts/present/graphs | PROTOCOLS + migration/IPC_CONTRACT |
+| Runner/report | src/cli/runner.cpp | Rust process.rs, TS contracts/present/graphs | PROTOCOLS + migration/IPC_CONTRACT |
 | Test discovery | CMakeLists, tools/generate_native_tests.py, tests/portable/main.cpp | native test adapters в обеих IDE, CI, count/suites | VERIFICATION + PROTOCOLS |
 | Source/workspace | workspace.rs, extra_files.rs, model/studio.ts, ide/documents.py | paths, digest, atomic replace, symlinks, stale UI | STUDIO + PROTOCOLS |
 | Notebook/history | history.rs, notebook.ts, NotebookPanel, analytics.py/notebook_format.py | schema, migration, metadata, isolation, export, backup | STUDIO + PROTOCOLS + OPERATIONS |

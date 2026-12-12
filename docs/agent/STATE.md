@@ -20,6 +20,12 @@ This page is a short automatically updated session index. Put durable findings i
 
 | Session | ID | Status | Updated (UTC) |
 | --- | --- | --- | --- |
+| [Shimanski Fractal](sessions/2026/12/20261212-shimanski-fractal-session.md) | `20261212-shimanski-fractal-session` | done | 2026-12-12 |
+| [Фракталы и потоки](sessions/2026/12/20261212-four-fractals-workers-session.md) | `20261212-four-fractals-workers-session` | done | 2026-12-12 |
+| [Объёмные фракталы](sessions/2026/12/20261212-volume-fractals-session.md) | `20261212-volume-fractals-session` | done | 2026-12-12 |
+| [Удаление Qt](sessions/2026/12/20261212-retire-qt-session.md) | `20261212-retire-qt-session` | done | 2026-12-12 |
+| [Потоки и фракталы](sessions/2026/12/20261212-thread-fractals-session.md) | `20261212-thread-fractals-session` | done | 2026-12-12 |
+| [Studio 5 surfaces](sessions/2026/12/20261212-studio-surfaces-session.md) | `20261212-studio-surfaces-session` | done | 2026-12-12 |
 | [Настройка памяти PlusMinusM](sessions/2026/11/20261128-095644-98933b1e-настройка-памяти-plusminusm.md) | `20261128-095644-98933b1e` | done | 2026-11-28T09:57:44Z |
 <!-- project-memory:auto:end -->
 

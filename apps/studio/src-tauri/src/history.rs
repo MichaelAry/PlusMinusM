@@ -239,20 +239,29 @@ pub fn save_run(category: &str, label: &str, source: &str, ok: bool, elapsed_ms:
     Ok(db.last_insert_rowid())
 }
 
-pub fn recent_runs(limit: i64) -> Result<Value, String> {
+pub fn recent_runs(limit: i64, summaries: bool) -> Result<Value, String> {
     let db = connect()?;
-    let mut query = db.prepare(
-        "SELECT id,created,category,label,ok,elapsed_ms,source_hash,details FROM runs ORDER BY id DESC LIMIT ?1"
-    ).map_err(|e| e.to_string())?;
+    query_runs(&db, limit, summaries)
+}
+
+fn query_runs(db: &Connection, limit: i64, summaries: bool) -> Result<Value, String> {
+    // The history list only needs metadata. Avoid loading entire plots and traces.
+    let fields = if summaries { "" } else { ",details" };
+    let mut query = db.prepare(&format!(
+        "SELECT id,created,category,label,ok,elapsed_ms,source_hash{fields} FROM runs ORDER BY id DESC LIMIT ?1"
+    )).map_err(|e| e.to_string())?;
     let rows = query.query_map([limit.clamp(1,1000)], |r| {
-        let details: String = r.get(7)?;
-        Ok(json!({
+        let mut row = json!({
             "id":r.get::<_,i64>(0)?,"created":r.get::<_,String>(1)?,
             "category":r.get::<_,String>(2)?,"label":r.get::<_,String>(3)?,
             "ok":r.get::<_,i64>(4)? != 0,"elapsed_ms":r.get::<_,f64>(5)?,
-            "source_hash":r.get::<_,String>(6)?,
-            "details":serde_json::from_str::<Value>(&details).unwrap_or(Value::String(details))
-        }))
+            "source_hash":r.get::<_,String>(6)?
+        });
+        if !summaries {
+            let details: String = r.get(7)?;
+            row["details"] = serde_json::from_str(&details).unwrap_or(Value::String(details));
+        }
+        Ok(row)
     }).map_err(|e| e.to_string())?;
     rows.collect::<rusqlite::Result<Vec<_>>>().map(|x| json!(x)).map_err(|e| e.to_string())
 }
@@ -499,6 +508,10 @@ mod tests {
             elapsed_ms REAL,source_hash TEXT,details TEXT);
             INSERT INTO runs VALUES (1,'2026-01-01','Run','=alert',1,2.5,'abc','{\"value\":0}');
             INSERT INTO runs VALUES (2,'2026-01-02','Run','second',0,3.5,'def','{}');").unwrap();
+        let list = query_runs(&db, 1, true).unwrap();
+        assert_eq!(list[0]["id"], 2);
+        assert!(list[0].get("details").is_none());
+        assert_eq!(query_runs(&db, 2, false).unwrap()[1]["details"]["value"], 0);
         let mut json_bytes=Vec::new();
         let n=export_query(&db,&mut json_bytes,"json").unwrap();
         let value:Value=serde_json::from_slice(&json_bytes).unwrap();

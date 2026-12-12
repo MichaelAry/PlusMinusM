@@ -1,6 +1,6 @@
 # Automatic Studio 5 source-build launcher for Windows x64.
 # Requires a trusted local checkout and winget for missing system tools.
-# Does NOT modify the original Qt launcher, Studio 4 settings, or user data.
+# Switches no user settings and only builds within the checkout.
 param(
   [switch]$Check,
   [switch]$NoInstall,
@@ -259,6 +259,21 @@ try {
 
   $python = Get-Python
   $build = Join-Path $root 'build\studio5-auto-windows'
+  # CMake caches store absolute paths and the Visual Studio generator.
+  $cache = Join-Path $build 'CMakeCache.txt'
+  if (Test-Path $cache) {
+    $entries = Get-Content -LiteralPath $cache
+    $sourceEntry = 'CMAKE_HOME_DIRECTORY:INTERNAL=' + $root.Replace('\', '/')
+    if (($entries -notcontains $sourceEntry) -or
+        ($entries -notcontains "CMAKE_GENERATOR:INTERNAL=$generator")) {
+      $digest = [System.Security.Cryptography.SHA256]::Create()
+      try {
+        $key = [System.Text.Encoding]::UTF8.GetBytes("$root|$generator")
+        $suffix = [BitConverter]::ToString($digest.ComputeHash($key)).Replace('-', '').Substring(0, 12).ToLowerInvariant()
+      } finally { $digest.Dispose() }
+      $build = "$build-$suffix"
+    }
+  }
   Log 'Building the original C++20 interpreter and native test sidecars.'
   Native 'cmake.exe' @('-S',$root,'-B',$build,'-G',$generator,'-A','x64',
     "-DPython3_EXECUTABLE=$python")

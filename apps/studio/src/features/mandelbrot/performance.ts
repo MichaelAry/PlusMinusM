@@ -56,12 +56,12 @@ export function avoidedIterations(s:RenderStats):number {
 
 const classColors=[[55,59,64],[67,133,190],[73,158,111],[218,166,80]];
 const originColors:Record<TileUpdate["origin"],number[]>={fresh:[97,106,115],resume:[218,166,80],exact:[73,158,111]};
-const workerColors=[[224,171,87],[104,149,208],[113,180,136],[192,129,161],
+export const workerColors=[[224,171,87],[104,149,208],[113,180,136],[192,129,161],
   [111,183,183],[199,119,101],[146,133,211],[193,184,102]];
 const mirrorColor=[48,93,135];
 
 export function tileRgba(t:TileUpdate,view:Viewport,limit:number,palette:Palette,layer:DiagnosticLayer,
-  mirror=false,lut=makeLut(palette,limit)):Uint8ClampedArray {
+  mirror=false,lut=makeLut(palette,limit)):Uint8ClampedArray<ArrayBuffer> {
   const b=t.tile;
   const height=mirror?mirroredHeight(t,view):b.height;
   const rgba=new Uint8ClampedArray(b.width*height*4);
@@ -100,6 +100,8 @@ export class TileSurface {
   stats:RenderStats|null=null;
   pixels=0;
   paintMs=0;
+  readonly workerTiles = new Uint32Array(8);
+  cacheHits = 0;
   constructor(readonly view:Viewport,readonly limit:number,palette:Palette,layer:DiagnosticLayer){
     this.canvas=document.createElement("canvas");
     this.canvas.width=view.width;this.canvas.height=view.height;
@@ -123,6 +125,8 @@ export class TileSurface {
       if(t.mirror&&opposite!==y)mark(x,opposite);
     }
     this.tiles.set(key,t);
+    if (t.origin === "exact") this.cacheHits++;
+    else this.workerTiles[t.worker]++;
     if(!this.stats||t.progress.tiles_done>=this.stats.tiles_done)this.stats=t.progress;
     this.paint(t);
     return true;
@@ -144,11 +148,11 @@ export class TileSurface {
     const start=performance.now();
     const b=t.tile;
     const rgba=tileRgba(t,this.view,this.limit,this.palette,this.layer,false,this.lut);
-    ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba),b.width,b.height),b.x,b.y);
+    ctx.putImageData(new ImageData(rgba,b.width,b.height),b.x,b.y);
     const mh=mirroredHeight(t,this.view);
     if(mh){
       const mirrored=tileRgba(t,this.view,this.limit,this.palette,this.layer,true,this.lut);
-      ctx.putImageData(new ImageData(new Uint8ClampedArray(mirrored),b.width,mh),b.x,this.view.height-b.y-mh);
+      ctx.putImageData(new ImageData(mirrored,b.width,mh),b.x,this.view.height-b.y-mh);
     }
     this.paintMs+=performance.now()-start;
   }

@@ -113,7 +113,7 @@ fn field_bytes(report:&serde_json::Value,t:Tile,limit:u32)->Result<Vec<u8>,Strin
     Ok(bytes)
 }
 #[derive(Clone,Serialize)]
-struct Chunk{
+pub(crate) struct Chunk{
     job_id:String,
     tile:Tile,
     // f32-le, stride 5, row-major. The conversion is presentation precision,

@@ -1,27 +1,8 @@
 # Архитектура PlusMinus Studio
 
-## 1. Две оболочки, один интерпретатор
+## 1. Studio и интерпретатор
 
-Studio 4 — default Qt/PySide6 workbench (Python 3.9+). Studio 5 — Tauri 2/Rust и React/TypeScript, версия 5.0.0-alpha.1 в manifests. Обе используют plusminus_runner и plusminus_native_tests, собранные из одного C++-ядра. Не переносить язык в Python, Rust или JS ради GUI. Отдельно работают формульные парсеры Plot Editor, которые не являются полным PM-интерпретатором. Состояние миграции: [feature parity](../migration/FEATURE_PARITY.md), [cutover](../migration/PRE_CUTOVER_VERIFICATION.md).
-
-## 2. Studio 4
-
-| Файлы | Зона ответственности |
-|---|---|
-| [studio_qt.py](../../ide/studio_qt.py), [research_shell.py](../../ide/research_shell.py), [research_theme.py](../../ide/research_theme.py) | Основное окно, docks, activity bar, пресеты, Graphite |
-| [documents.py](../../ide/documents.py), [workspace.py](../../ide/workspace.py) | Документы и рабочая область |
-| [highlighting.py](../../ide/highlighting.py), [source_diagnostics.py](../../ide/source_diagnostics.py), [command_palette.py](../../ide/command_palette.py) | Подсветка, диагностика, команды |
-| [engine.py](../../ide/engine.py), [execution_report.py](../../ide/execution_report.py) | C++ subprocess, отчёт и данные процесса |
-| [flow_analysis.py](../../ide/flow_analysis.py), [graph_view.py](../../ide/graph_view.py) | CFG по байткоду, эвристический call graph |
-| [native_tests.py](../../ide/native_tests.py), [native_test_view.py](../../ide/native_test_view.py), [test_analysis_view.py](../../ide/test_analysis_view.py) | Test Lab, обнаружение, выполнение и анализ тестов |
-| [analytics.py](../../ide/analytics.py) | SQLite история, метрики, baseline |
-| [notebook_format.py](../../ide/notebook_format.py), [notebook_view.py](../../ide/notebook_view.py) | nbformat v4, cells и результаты |
-| [git_service.py](../../ide/git_service.py), [git_view.py](../../ide/git_view.py) | Git inspection |
-| [internals.py](../../ide/internals.py), [language_window.py](../../ide/language_window.py) | Навигация реализации языка и rebuild |
-| [plot_editor.py](../../ide/plot_editor.py), [plot_model.py](../../ide/plot_model.py), [plot_expression.py](../../ide/plot_expression.py) | Документы pmplot, формулы, таблицы и canvas |
-| [startup_diagnostics.py](../../ide/startup_diagnostics.py) | Диагностика старта, safe mode |
-
-F5/F6/F7 — run/profile/trace. Два editor views одного документа разделяют изменения, но не курсоры. Ctrl+click переходит к реализации языка, Ctrl+Shift+I открывает internals. Сборка по исходникам, контроль stale native build. Хранение истории ~/.plusminus/studio.db; настройки QSettings("PlusMinus", "Studio4"). app.py — legacy Tkinter, не главный entrypoint. [Руководство](../../ide/README.md).
+Studio 5 — настольное приложение на Tauri 2/Rust и React/TypeScript. Оно использует C++ sidecar-процессы plusminus_runner и plusminus_native_tests. Для Plot Editor предусмотрен отдельный парсер формул. История и пользовательские тесты Studio 4 читаются через описанные ниже средства миграции.
 
 ## 3. Studio 5 — frontend
 
@@ -36,6 +17,8 @@ F5/F6/F7 — run/profile/trace. Два editor views одного докумен�
 | Native API | [api/native.ts](../../apps/studio/src/api/native.ts), contracts.ts, parity.ts, visualization.ts, dynamics.ts, deepZoom.ts |
 | Output | [features/output](../../apps/studio/src/features/output/), TraceReplay, present |
 | Parity tools | [features/parity](../../apps/studio/src/features/parity/): TestLab, SourceTestsPanel, ProfilerPanel, ResourcePanel, HistoryPanel, GitPanel, LanguagePanel, GraphPanel, NotebookPanel |
+| Results → Drawing | [Воспроизведение событий VM](../PLOT_PROTOCOL.md#просмотр-потоков-в-studio-5) |
+| Mandelbrot Explorer → Worker map / 3D Fractal Explorer | [Карта тайлов, фракталы, масштабирование](SCIENTIFIC.md#10-наблюдение-за-тайлами-и-углубление-в-3d) |
 | Plot Editor | [features/plot](../../apps/studio/src/features/plot/): document, expression, sampling, preview.worker, store, canvas, confirmation |
 | Scientific tools | [features/mandelbrot](../../apps/studio/src/features/mandelbrot/), см. [scientific map](SCIENTIFIC.md) |
 
@@ -77,7 +60,7 @@ Notebooks: nbformat v4, Markdown/code cells, outputs и metadata; каждый c
 
 Plot Editor: независимый JSON .pmplot v1, formula/points, sampling, gaps на невалидных значениях, параметры a,b,c. Не подключать массив plot событий из VM как будто это готовый pmplot. [Формат](../PLOT_EDITOR_PLAN.md).
 
-Profiler/Graphs: opcode counts из profile/trace, trace replay до 5000, CFG из байткода, call graph эвристический. Нет breakpoint debugger, DAP, AST или live stepping. Studio 4 измеряет child resources; Studio 5 resources — Rust backend. Эти показатели нельзя напрямую сравнивать как полное потребление приложения.
+Profiler/Graphs: opcode counts из profile/trace, trace replay до 5000, CFG из байткода, call graph эвристический. Нет breakpoint debugger, DAP, AST или live stepping. Resources измеряет процесс Rust backend.
 
 ## 6. Хранение и обратная совместимость
 

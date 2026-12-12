@@ -1,4 +1,4 @@
-// Lexical-only hints equivalent in intent to ide/source_diagnostics.py.
+// Lexical hints for the PlusMinus editor.
 // The authoritative compiler errors remain provided by C++ runner.
 export interface StaticDiagnostic {
   code:string;severity:"error"|"warning"|"info";phase:"static";

@@ -57,7 +57,7 @@ def instrument(source: str) -> str:
 
 
 if __name__ == '__main__':
-    path = Path(sys.argv[1] if len(sys.argv)>1 else 'ide/runner.cpp')
+    path = Path(sys.argv[1] if len(sys.argv)>1 else 'src/cli/runner.cpp')
     original = path.read_text(encoding='utf-8-sig')
     patched = instrument(original)
     if patched != original:

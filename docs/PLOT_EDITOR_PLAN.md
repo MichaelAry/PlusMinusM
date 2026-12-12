@@ -1,6 +1,6 @@
 # Plot Editor в PlusMinus Studio
 
-Откройте [готовый пример](plot-examples/README.md) в Studio 4 или Studio 5.
+Откройте [готовый пример](plot-examples/README.md) в Studio 5.
 Редактор строит график вещественной функции `y = f(x)` и отображает таблицы
 координат в той же области. Каждый ряд имеет имя, цвет и флажок видимости.
 
@@ -58,12 +58,12 @@
 
 ## Реализация и проверки
 
-| Компонент | Studio 4 | Studio 5 |
-|---|---|---|
-| Интерфейс | [Qt dock и canvas](../ide/plot_editor.py) | [Dockview panel и canvas](../apps/studio/src/features/plot) |
-| Вычисление | Парсер `plot_expression.py`, фоновый расчёт с отменой устаревших запросов | Парсер `expression.ts`, Web Worker и отбрасывание устаревших результатов |
-| Файлы | `plot_model.py`, запись через временный файл, путь последнего графика в QSettings | [plot_files.rs](../apps/studio/src-tauri/src/plot_files.rs), SHA-256 для обнаружения конфликтов, последний путь в `last-plot.json` |
-| Проверки | [Тесты модели](../tools/test_plot_model.py), [тесты формул](../tools/test_plot_expression.py), [Qt smoke](../tools/smoke_qt.py) | [Vitest](../apps/studio/src/features/plot/plot.test.ts) и Rust-тест обмена файлом |
+| Компонент | Studio 5 |
+|---|---|
+| Интерфейс | [Dockview panel и canvas](../apps/studio/src/features/plot) |
+| Вычисление | Парсер `expression.ts`, Web Worker и отбрасывание устаревших результатов |
+| Файлы | [plot_files.rs](../apps/studio/src-tauri/src/plot_files.rs), SHA-256 для обнаружения конфликтов, последний путь в `last-plot.json` |
+| Проверки | [Vitest](../apps/studio/src/features/plot/plot.test.ts) и Rust-тест обмена файлом |
 
 Формулы выполняются в редакторе, а встроенные функции `plot`, `point`,
 `line` и `clear` работают при исполнении программы C++ runner'ом.
