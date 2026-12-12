@@ -8,6 +8,13 @@ const stops: Record<Palette, number[][]> = {
   Spectrum: [[85,0,125],[10,70,230],[20,205,130],[255,190,0],[255,50,45]],
   "Graphite Amber": [[35,35,38],[125,80,25],[250,184,75],[255,240,190]],
 };
+// Constant-memory evaluation for extended iteration budgets.
+export function escapeColor(palette:Palette,n:number,limit:number):number[]{
+  if(n===0)return [8,8,10,255];
+  const colors=stops[palette],t=Math.sqrt((n-1)/Math.max(1,limit-1))*(colors.length-1);
+  const index=Math.min(colors.length-2,Math.floor(t)),f=t-index;
+  return [0,1,2].map(c=>colors[index][c]*(1-f)+colors[index+1][c]*f).concat(255);
+}
 export function makeLut(palette: Palette, maxIter: number): Uint8ClampedArray {
   if (!Number.isInteger(maxIter) || maxIter < 1 || maxIter > 1024) throw Error("Invalid maxIter");
   const lut = new Uint8ClampedArray(4 * (maxIter + 1));

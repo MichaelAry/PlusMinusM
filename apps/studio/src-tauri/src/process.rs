@@ -42,11 +42,15 @@ pub struct RunResponse {
     pub history_error: Option<String>,
 }
 
-pub fn validate_request(request: &RunRequest) -> Result<(), String> {
-    if request.job_id.len() < 8 || request.job_id.len() > 80 ||
-        !request.job_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+pub(crate) fn validate_job_id(job_id:&str) -> Result<(),String>{
+    if job_id.len() < 8 || job_id.len() > 80 ||
+        !job_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
         return Err("Invalid job_id".into());
     }
+    Ok(())
+}
+pub fn validate_request(request: &RunRequest) -> Result<(), String> {
+    validate_job_id(&request.job_id)?;
     if request.source.len() > MAX_SOURCE_BYTES { return Err("Source exceeds 1 MiB".into()); }
     if !(100..=300_000).contains(&request.timeout_ms) { return Err("Timeout must be 100..300000 ms".into()); }
     Ok(())
@@ -176,10 +180,21 @@ pub(crate) async fn execute_with_executable(
     executable: PathBuf,request:RunRequest,cancel:CancellationToken
 )->Result<RunResponse,String>{
     validate_request(&request)?;
+    let deadline=Some(Duration::from_millis(request.timeout_ms));
+    let mode=request.mode.argv();
+    execute_inner(executable,request.job_id,request.source,mode,deadline,cancel).await
+}
+// Only internal generated scientific source can take this path. It is not a
+// Tauri command and does not change validation or deadlines for user programs.
+pub(crate) async fn execute_generated_series(executable:PathBuf,job_id:String,source:String,cancel:CancellationToken)->Result<RunResponse,String>{
+    validate_job_id(&job_id)?;
+    execute_inner(executable,job_id,source,"run-series",None,cancel).await
+}
+async fn execute_inner(executable:PathBuf,job_id:String,source:String,mode:&str,deadline:Option<Duration>,cancel:CancellationToken)->Result<RunResponse,String>{
     let start = Instant::now();
     let mut command=Command::new(executable);
     crate::process_tree::configure(&mut command);
-    let mut child = command.arg(request.mode.argv())
+    let mut child = command.arg(mode)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -190,7 +205,7 @@ pub(crate) async fn execute_with_executable(
     let stderr = child.stderr.take().ok_or("Runner stderr unavailable")?;
 
     let execution = async {
-        stdin.write_all(request.source.as_bytes()).await
+        stdin.write_all(source.as_bytes()).await
             .map_err(|e| format!("Runner stdin failed: {e}"))?;
         drop(stdin); // Mandatory EOF: C++ reads istreambuf_iterator until EOF.
         tokio::try_join!(
@@ -202,9 +217,12 @@ pub(crate) async fn execute_with_executable(
 
     let outcome = tokio::select! {
         _ = cancel.cancelled() => Err("Canceled by user".to_string()),
-        result = tokio::time::timeout(Duration::from_millis(request.timeout_ms), execution) => {
-            result.map_err(|_| "Runner timed out".to_string()).and_then(|r| r)
-        }
+        result = async {
+            match deadline {
+                Some(duration)=>tokio::time::timeout(duration,execution).await.map_err(|_|"Runner timed out".to_string()).and_then(|r|r),
+                None=>execution.await,
+            }
+        } => result
     };
     if let Err(ref reason) = outcome {
         if let Err(cleanup)=crate::process_tree::terminate(&mut child).await {
@@ -216,7 +234,7 @@ pub(crate) async fn execute_with_executable(
     // Preserve stderr even for compilation failures, without changing the
     // authoritative JSON report or incorrectly declaring successful execution a failure.
     Ok(RunResponse {
-        job_id: request.job_id,
+        job_id,
         report,
         exit_code: status.code(),
         wall_ms: start.elapsed().as_secs_f64() * 1000.0,
