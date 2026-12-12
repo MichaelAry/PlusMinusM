@@ -110,6 +110,12 @@ func dg_orbit(df_cr,df_ci,df_limit,df_ref,df_record,df_out,df_off) {
     df_r2=dg_zero(); df_i2=dg_zero(); df_r2[0]=1; df_i2[0]=1;
     df_four=dg_zero(); df_four[0]=1; df_four[dg_l]=4;
     df_n=0; df_e=2*dg_q; df_m=0; df_done=0; df_escape=0; df_amb=0;
+    // Extended direct mode keeps the error envelope in fixed point too.
+    // Never use a binary64 gap or q to decide an extended escape.
+    df_bound=dg_zero(); df_bound[0]=1; df_bound[1]=2;
+    df_q16=dg_zero(); df_q16[0]=1; df_q16[1]=16;
+    df_q8=dg_zero(); df_q8[0]=1; df_q8[1]=8;
+    df_log=log10(2)-4*dg_f;
     if (df_record) { df_ref[0]=0; df_ref[1]=0; df_ref[2]=0; df_ref[3]=0; }
     while (df_n<df_limit && df_done<1) {
         df_cross=dg_mul(df_r,df_i);
@@ -131,15 +137,29 @@ func dg_orbit(df_cr,df_ci,df_limit,df_ref,df_record,df_out,df_off) {
         }
         // Exactly represented computed modulus can equal 2. At this boundary
         // use the conservative uncertain status rather than invent a decision.
-        if (abs(df_gap)<df_margin) { df_amb=1; df_done=1; }
-        else { if (df_gap>0) { df_escape=df_n; df_done=1; } }
-        if (df_e>0.000001) { df_amb=1; df_done=1; }
+        if (dg_f>32) {
+            // Before the first escape, |z| <= 2 up to the accepted small error.
+            // E' <= 8E+16q; the first-escape squared-norm gap has error
+            // <=32E'+8q (|z'| < 10 in the supported coordinate domain).
+            df_bound=dg_add(dg_offset(df_bound,16),df_q16,1);
+            df_guard=dg_add(dg_offset(df_bound,64),df_q8,1);
+            df_h=dg_l;
+            while (df_h>1 && df_bound[df_h]<1) { df_h=df_h-1; }
+            df_log=log10(df_bound[df_h])+4*(df_h-1-dg_f);
+            if (dg_cmpmag(df_diff,df_guard)<1 || df_log>0-6) { df_amb=1; df_done=1; }
+            else { if (df_diff[0]>0) { df_escape=df_n; df_done=1; } }
+        } else {
+            if (abs(df_gap)<df_margin) { df_amb=1; df_done=1; }
+            else { if (df_gap>0) { df_escape=df_n; df_done=1; } }
+            if (df_e>0.000001) { df_amb=1; df_done=1; }
+        }
     }
     if (df_record) { return df_n+1; }
     df_out[df_off]=df_escape; df_out[df_off+1]=2;
     if (df_amb) { df_out[df_off]=0; df_out[df_off+1]=3; }
     df_out[df_off+2]=df_n; df_out[df_off+3]=0; df_out[df_off+4]=0;
-    df_out[df_off+5]=log10(max(dg_q,df_e));
+    if (dg_f>32) { df_out[df_off+5]=df_log; }
+    else { df_out[df_off+5]=log10(max(dg_q,df_e)); }
     return 0;
 }
 

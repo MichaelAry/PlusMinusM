@@ -21,7 +21,7 @@ export function validatePart(p:DeepPart,r:DeepRequest){
   for(let i=0;i<p.values.length;i+=6){
     const [e,m,s,ss,bs,err]=p.values.slice(i,i+6);
     if(![e,m,s,ss,bs].every(Number.isInteger)||!Number.isFinite(err)||e<0||e>r.limit||m<0||m>3||
-      s<0||s>2*r.limit||ss<0||ss>16||bs<0||bs>r.limit||bs%2!==0||err< -129||err>6.01||
+      s<0||s>2*r.limit||ss<0||ss>16||bs<0||bs>r.limit||bs%2!==0||err< -(r.precision+1)||err>6.01||
       (m===3&&e!==0)||(r.direct&&(m<2||ss!==0||bs!==0))||(!r.direct&&m===2)||
       (!r.series&&ss!==0)||(!r.bla&&bs!==0)||
       (m===0&&s+ss+bs!==(e||r.limit)))throw Error("Invalid deep zoom pixel");

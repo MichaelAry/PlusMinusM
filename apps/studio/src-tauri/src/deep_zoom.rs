@@ -9,6 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 const SOURCE:&str=include_str!("../../../../examples/mandelbrot_deep_zoom.pm");
 const MAX_PIXELS:u64=19_200;
+const MAX_PRECISION:u32=4096;
 #[derive(Clone,Debug,Deserialize)]
 pub struct Request{
     job_id:String, center_re:String, center_im:String, scale:String,
@@ -18,10 +19,10 @@ pub struct Request{
 #[derive(Debug)]
 struct Decimal{negative:bool,digits:Vec<u8>,point:i32}
 fn parse_decimal(s:&str)->Result<Decimal,String>{
-    if s.is_empty()||s.len()>260||s.trim()!=s{return Err("Invalid decimal length or whitespace".into());}
+    if s.is_empty()||s.len()>MAX_PRECISION as usize+8||s.trim()!=s{return Err("Invalid decimal length or whitespace".into());}
     let (mantissa,exp)=if let Some((m,e))=s.split_once(['e','E']){
         let exp=e.parse::<i32>().map_err(|_|"Invalid decimal exponent")?;
-        if !(-256..=256).contains(&exp){return Err("Decimal exponent outside ±256".into());}
+        if !(-(MAX_PRECISION as i32)..=MAX_PRECISION as i32).contains(&exp){return Err("Decimal exponent outside resource budget".into());}
         (m,exp)
     }else{(s,0)};
     let (negative,m)=if let Some(m)=mantissa.strip_prefix('-'){(true,m)}
@@ -61,9 +62,10 @@ fn literal(digits:&[i32])->String{
 #[derive(Debug)]
 struct Input{re:Vec<i32>,im:Vec<i32>,scale:Vec<i32>}
 fn validate(r:&Request)->Result<Input,String>{
-    if ![32,64,96,128].contains(&r.precision)||!(1..=160).contains(&r.width)||!(1..=120).contains(&r.height)
+    if r.precision<32||r.precision>MAX_PRECISION||r.precision%32!=0||!(1..=160).contains(&r.width)||!(1..=120).contains(&r.height)
         ||u64::from(r.width)*u64::from(r.height)>MAX_PIXELS||!(16..=1024).contains(&r.limit)||!(1..=8).contains(&r.workers)
-        ||(r.direct&&r.verify)||((r.direct||r.verify)&&u64::from(r.width)*u64::from(r.height)>1200){
+        ||(r.direct&&r.verify)||(r.precision<=128&&(r.direct||r.verify)&&u64::from(r.width)*u64::from(r.height)>1200)
+        ||(r.precision>128&&(!r.direct||r.verify||r.series||r.bla||r.local_reference)){
         return Err("Deep zoom geometry, precision or reference verification budget exceeded".into());
     }
     let re=encode_decimal(&r.center_re,r.precision,4)?;
@@ -74,12 +76,12 @@ fn validate(r:&Request)->Result<Input,String>{
     let highest=scale[1..].iter().rposition(|&n|n!=0).ok_or("Scale must be positive")?;
     let maximum=encode_decimal("0.01",r.precision,1)?;
     let too_large=scale[1..].iter().rev().cmp(maximum[1..].iter().rev()).is_gt();
-    let too_small=if r.precision>=100{
+    let too_small=if (100..=128).contains(&r.precision){
         let minimum=encode_decimal("1e-100",r.precision,1)?;
         scale[1..].iter().rev().cmp(minimum[1..].iter().rev()).is_lt()
     }else{false};
     if scale[0]<0||highest<3||too_large||too_small{
-        return Err("Scale must be 1e-100..0.01 with at least twelve guard decimals".into());
+        return Err("Scale must be positive, <=0.01 with twelve guard decimals (legacy minimum 1e-100)".into());
     }
     process::validate_request(&process::RunRequest{job_id:r.job_id.clone(),source:"print(0);".into(),mode:process::RunMode::Run,timeout_ms:120_000})?;
     Ok(Input{re,im,scale})
@@ -89,7 +91,7 @@ pub struct Tile{x:u32,y:u32,width:u32,height:u32}
 fn plan(r:&Request)->Vec<Tile>{
     // Bound per-process cost. Direct mode uses smaller tiles because fixed
     // point schoolbook multiplication is expensive inside an interpreter.
-    let side=if r.direct||r.verify{4}else{12};
+    let side=if r.precision>128{1}else if r.direct||r.verify{4}else{12};
     let mut tiles=Vec::new();
     for y in (0..r.height).step_by(side){for x in (0..r.width).step_by(side){
         tiles.push(Tile{x,y,width:(side as u32).min(r.width-x),height:(side as u32).min(r.height-y)});
@@ -140,7 +142,7 @@ fn parse_tile(report:&serde_json::Value,t:Tile,r:&Request,direct:bool)->Result<V
     if a.len()!=t.width as usize*t.height as usize*6{return Err("Wrong deep zoom tile length".into());}
     for v in a.chunks_exact(6){
         if !int(v[0],r.limit)||!int(v[1],3)||!int(v[2],2*r.limit)||!int(v[3],16)||!int(v[4],r.limit)||
-            v[4]%2.0!=0.0||!(-129.0..=6.01).contains(&v[5])||
+            v[4]%2.0!=0.0||!(-(f64::from(r.precision)+1.0)..=6.01).contains(&v[5])||
             (v[1]==3.0&&v[0]!=0.0)||(direct&&(v[1]<2.0||v[3]!=0.0||v[4]!=0.0))||
             (!direct&&v[1]==2.0)||(!r.series&&v[3]!=0.0)||(!r.bla&&v[4]!=0.0)||
             (v[1]==0.0&&v[2]+v[3]+v[4]!=(if v[0]>0.0{v[0]}else{f64::from(r.limit)})){

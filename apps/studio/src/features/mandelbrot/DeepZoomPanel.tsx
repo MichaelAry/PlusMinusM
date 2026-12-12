@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties,type FormEvent,type PointerEvent as ReactPointerEvent} from "react";
 import {native} from "../../api/native";
 import type {DeepRequest} from "../../api/deepZoom";
-import {checkedRequest,choosePrecision,pixelCoordinate,panRequest,zoomRequest,type PrecisionChoice} from "./deepDecimal";
+import {checkedRequest,choosePrecision,pixelCoordinate,panRequest,zoomRequest,centerZoomRequest,extendedMethod,type PrecisionChoice} from "./deepDecimal";
 import {DeepSurface,layers,labels,legends,type DeepLayer} from "./deepData";
 import {useDeepJobs} from "./deepJobs";
 import {paletteNames,type Palette} from "./palettes";
@@ -14,8 +14,8 @@ function toDraft(r:DeepRequest,choice:PrecisionChoice):Draft{
   return {...r,precision:choice,width:String(r.width),height:String(r.height),limit:String(r.limit),workers:String(r.workers)};
 }
 function fromDraft(d:Draft):DeepRequest{
-  return checkedRequest({...d,precision:choosePrecision(d.center_re,d.center_im,d.scale,d.precision),
-    width:Number(d.width),height:Number(d.height),limit:Number(d.limit),workers:Number(d.workers)});
+  return checkedRequest(extendedMethod({...d,precision:choosePrecision(d.center_re,d.center_im,d.scale,d.precision),
+    width:Number(d.width),height:Number(d.height),limit:Number(d.limit),workers:Number(d.workers)}));
 }
 function Source({onClose}:{onClose:()=>void}){
   const host=useRef<HTMLDivElement>(null),[error,setError]=useState("");
@@ -42,7 +42,7 @@ function pngData(canvas:HTMLCanvasElement):Promise<string>{
 export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:ComplexPoint|null;initialWorkers:number;onClose:()=>void}){
   const [draft,setDraft]=useState<Draft>(()=>({
     center_re:selected?String(selected.re):"-0.743643887037151",center_im:selected?String(selected.im):"0.131825904205330",
-    scale:"1e-7",precision:"auto",width:"80",height:"60",limit:"256",workers:String(initialWorkers),
+    scale:"1e-7",precision:"extended",width:"40",height:"30",limit:"256",workers:String(initialWorkers),
     direct:false,series:true,bla:true,verify:false,local_reference:false
   }));
   const [surface,setSurface]=useState<DeepSurface|null>(null),surfaceRef=useRef<DeepSurface|null>(null);
@@ -52,6 +52,11 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
   const [point,setPoint]=useState<{re:string;im:string}|null>(null);
   const job=useDeepJobs(),canvas=useRef<HTMLCanvasElement>(null),drag=useRef<{id:number;x:number;y:number}|null>(null);
   const pendingPaint=useRef<number|null>(null);
+  const [continuous,setContinuous]=useState(false),continuousRef=useRef(false),nextFrame=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const previewRef=useRef<HTMLCanvasElement|null>(null);
+  function stopContinuous(){continuousRef.current=false;setContinuous(false);if(nextFrame.current!==null){clearTimeout(nextFrame.current);nextFrame.current=null;}}
+  useEffect(()=>()=>{continuousRef.current=false;if(nextFrame.current!==null)clearTimeout(nextFrame.current);},[]);
+  useEffect(()=>{if(job.status.startsWith("Error:")||job.status==="Cancelled")stopContinuous();},[job.status]);
   function paintSoon(){
     if(pendingPaint.current!==null)return;
     pendingPaint.current=requestAnimationFrame(()=>{pendingPaint.current=null;setRevision(n=>n+1);});
@@ -63,22 +68,38 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
   },[palette,layer]);
   useEffect(()=>{
     const s=surface,ctx=canvas.current?.getContext("2d");if(!s||!ctx)return;
-    ctx.clearRect(0,0,s.request.width,s.request.height);ctx.drawImage(s.canvas,0,0);
+    ctx.clearRect(0,0,s.request.width,s.request.height);
+    const previous=previewRef.current;
+    if(previous&&!s.result)ctx.drawImage(previous,previous.width/4,previous.height/4,previous.width/2,previous.height/2,0,0,s.request.width,s.request.height);
+    ctx.drawImage(s.canvas,0,0);
   },[surface,revision]);
   function update(p:Partial<Draft>){setDraft(d=>({...d,...p}));}
-  function render(r:DeepRequest,choice:PrecisionChoice){
+  function render(r:DeepRequest,choice:PrecisionChoice,automatic=false){
     try{
       checkedRequest(r);
       setError("");setSaved("");setPoint(null);setDraft(toDraft(r,choice));
+      previewRef.current=automatic&&surfaceRef.current?.result?surfaceRef.current.canvas:null;
       const s=new DeepSurface(r,style.current.palette,style.current.layer);
       surfaceRef.current=s;setSurface(s);
       void job.run(r,p=>{if(surfaceRef.current===s){s.add(p.part);paintSoon();}},
-        result=>{if(surfaceRef.current===s){s.finish(result);setRevision(n=>n+1);}});
-    }catch(e){setError(String(e));}
+        result=>{if(surfaceRef.current===s){s.finish(result);previewRef.current=null;setRevision(n=>n+1);
+          if(continuousRef.current)nextFrame.current=setTimeout(()=>{
+            nextFrame.current=null;if(!continuousRef.current||surfaceRef.current!==s)return;
+            try{render(centerZoomRequest(s.request,choice),choice,true);}catch(e){stopContinuous();setError(String(e));}
+          },120);
+        }});
+    }catch(e){stopContinuous();setError(String(e));}
   }
-  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();try{render(fromDraft(draft),draft.precision);}catch(e){setError(String(e));}}
+  function toggleContinuous(){
+    if(continuousRef.current){stopContinuous();return;}
+    try{
+      const r=fromDraft({...draft,precision:"extended"});
+      continuousRef.current=true;setContinuous(true);render(r,"extended");
+    }catch(e){stopContinuous();setError(String(e));}
+  }
+  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();stopContinuous();try{render(fromDraft(draft),draft.precision);}catch(e){setError(String(e));}}
   function navigate(x:number,y:number,inward:boolean){
-    const s=surfaceRef.current;if(!s)return;
+    stopContinuous();const s=surfaceRef.current;if(!s)return;
     try{render(zoomRequest(s.request,x,y,inward,draft.precision),draft.precision);}catch(e){setError(String(e));}
   }
   function pixel(x:number,y:number){
@@ -108,7 +129,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
     const b=e.currentTarget.getBoundingClientRect();if(!b.width||!b.height)return;
     const dx=Math.round((e.clientX-d.x)/b.width*s.request.width),dy=Math.round((e.clientY-d.y)/b.height*s.request.height);
     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4&&(dx||dy)){
-      try{render(panRequest(s.request,dx,dy,draft.precision),draft.precision);}catch(e){setError(String(e));}
+      stopContinuous();try{render(panRequest(s.request,dx,dy,draft.precision),draft.precision);}catch(e){setError(String(e));}
     }else{
       const p=pixel(e.clientX,e.clientY);if(p)setPoint(pixelCoordinate(s.request,p.x,p.y));
     }
@@ -126,6 +147,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
     <header className="dg-toolbar"><button onClick={onClose}>← Mandelbrot Explorer</button><strong>DEEP ZOOM ENGINE</strong>
       <button disabled={!r} onClick={()=>r&&navigate(Math.floor(r.width/2),Math.floor(r.height/2),false)}>−</button>
       <button disabled={!r} onClick={()=>r&&navigate(Math.floor(r.width/2),Math.floor(r.height/2),true)}>+</button>
+      <button aria-pressed={continuous} onClick={toggleContinuous}>{continuous?"Pause auto zoom":"Continuous zoom"}</button>
       <button onClick={()=>setSource(true)}>PM Source</button><button disabled={!ready||saving} onClick={()=>void save()}>{saving?"Saving…":"Export PNG"}</button>
     </header>
     <div className="dg-body"><aside className="dg-sidebar">
@@ -134,7 +156,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
         <label>Center Re<textarea rows={2} value={draft.center_re} onChange={e=>update({center_re:e.target.value})}/></label>
         <label>Center Im<textarea rows={2} value={draft.center_im} onChange={e=>update({center_im:e.target.value})}/></label>
         <label>Pixel scale<input value={draft.scale} onChange={e=>update({scale:e.target.value})}/></label>
-        <label>Decimal places<select value={draft.precision} onChange={e=>update({precision:e.target.value as PrecisionChoice})}><option value="auto">Auto (32–128)</option>{[32,64,96,128].map(p=><option key={p}>{p}</option>)}</select></label>
+        <label>Decimal places<select value={draft.precision} onChange={e=>update({precision:e.target.value as PrecisionChoice})}><option value="extended">Adaptive (32–4096)</option><option value="auto">Legacy auto (32–128)</option>{[32,64,96,128].map(p=><option key={p}>{p}</option>)}</select></label>
         <small>Input coordinates are exact decimal strings. Import from the ordinary Explorer has only its original float64 precision.</small>
         <div className="dg-presets">{[[16,12],[40,30],[80,60],[160,120]].map(([w,h])=><button type="button" key={w} onClick={()=>update({width:String(w),height:String(h)})}>{w}×{h}</button>)}</div>
         <div className="dg-grid">{integer("Width","width",1,160)}{integer("Height","height",1,120)}{integer("Iterations","limit",16,1024)}{integer("Workers","workers",1,8)}</div>
@@ -144,9 +166,9 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.bla} onChange={e=>update({bla:e.target.checked})}/>Two-step BLA</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.local_reference} onChange={e=>update({local_reference:e.target.checked})}/>Tile-local reference (rebase)</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.verify} onChange={e=>update({verify:e.target.checked})}/>Compare every pixel with direct mode</label>
-        <small>Direct and verification are limited to 1200 pixels. Red points are uncertain, not classified as interior. Local references cost extra high-precision work.</small>
+        <small>Legacy direct and verification are limited to 1200 pixels. Extended precision forces direct computation; use small images. Red points are uncertain, not classified as interior. Local references cost extra high-precision work.</small>
         <div className="dg-presets"><button type="button" onClick={()=>update({center_re:"-2",center_im:"0",scale:"1e-30",precision:"auto",width:"16",height:"12",limit:"32",verify:true,direct:false,local_reference:false})}>Boundary test 10⁻³⁰</button><button type="button" onClick={()=>update({center_re:"-2",center_im:"0",scale:"1e-100",precision:"auto",width:"16",height:"12",limit:"16",verify:false,direct:false,local_reference:false})}>Precision test 10⁻¹⁰⁰</button></div>
-        <div className="dg-presets"><button type="submit">{job.busy?"Restart":"Render"}</button><button type="button" disabled={!job.busy} onClick={job.cancel}>Cancel</button></div>
+        <div className="dg-presets"><button type="submit">{job.busy?"Restart":"Render"}</button><button type="button" disabled={!job.busy&&!continuous} onClick={()=>{stopContinuous();job.cancel();}}>Cancel</button></div>
       </form>
       {error&&<p className="dg-error" role="alert">{error}</p>}{saved&&<p role="status">Saved {saved}</p>}
       <hr/><strong>DIAGNOSTIC VIEW</strong>
@@ -158,7 +180,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
     <main className="dg-main">
       <div className="dg-stage">{surface?<canvas ref={canvas} width={r!.width} height={r!.height} style={{aspectRatio:r!.width+"/"+r!.height,"--dg-ratio":r!.width/r!.height} as CSSProperties}
         aria-label="Deep zoom Mandelbrot raster" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}/>:
-        <div className="dg-placeholder">Set exact coordinates and render. Wheel zoom is sample-anchored; drag pans by whole pixels.</div>}</div>
+        <div className="dg-placeholder">Set exact coordinates and render, or start Continuous zoom. Wheel zoom is sample-anchored; drag pans by whole pixels.</div>}</div>
       {c&&r&&<section className="dg-metrics">
         {[
           ["Decimal precision",r.precision],["Computed pixels",surface?.pixels??0],["Perturbation",c.fast],["Direct fallback",c.fallback],
@@ -169,7 +191,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
         <small className="dg-footnote">*Explicit steps include perturbation and fallback/direct recurrence, not reference or verification work. Series/BLA counts are not measured runtime savings. Error bounds are conservative estimates, not certified intervals.</small>
       </section>}
     </main></div>
-    <footer className="mb-footer"><span role="status">{job.status}</span><span>{job.progress.done}/{job.progress.total||"—"} tiles</span>{r&&<span>{r.width}×{r.height} · {r.precision} decimals · maxIter {r.limit}</span>}</footer>
+    <footer className="mb-footer"><span role="status">{continuous?"Auto zoom · ":""}{job.status}</span><span>{job.progress.done}/{job.progress.total||"—"} tiles</span>{r&&<span>{r.width}×{r.height} · {r.precision} decimals · maxIter {r.limit}</span>}</footer>
     {source&&<Source onClose={()=>setSource(false)}/>}
   </div>;
 }
