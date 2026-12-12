@@ -16,38 +16,39 @@ pub struct Request{
     direct:bool,series:bool,bla:bool,verify:bool,local_reference:bool,
 }
 #[derive(Debug)]
-struct Decimal{negative:bool,digits:Vec<u8>,point:i32}
+struct Decimal{negative:bool,digits:Vec<u8>,point:i64}
 fn parse_decimal(s:&str)->Result<Decimal,String>{
-    if s.is_empty()||s.len()>260||s.trim()!=s{return Err("Invalid decimal length or whitespace".into());}
+    if s.is_empty()||s.trim()!=s{return Err("Invalid decimal length or whitespace".into());}
     let (mantissa,exp)=if let Some((m,e))=s.split_once(['e','E']){
-        let exp=e.parse::<i32>().map_err(|_|"Invalid decimal exponent")?;
-        if !(-256..=256).contains(&exp){return Err("Decimal exponent outside ±256".into());}
+        let exp=e.parse::<i64>().map_err(|_|"Decimal exponent cannot be represented")?;
         (m,exp)
     }else{(s,0)};
     let (negative,m)=if let Some(m)=mantissa.strip_prefix('-'){(true,m)}
         else{(false,mantissa.strip_prefix('+').unwrap_or(mantissa))};
     let mut digits=Vec::new();let mut point=None;
     for ch in m.bytes(){
-        if ch==b'.'&&point.is_none(){point=Some(digits.len() as i32);}
+        if ch==b'.'&&point.is_none(){point=Some(digits.len() as i64);}
         else if ch.is_ascii_digit(){digits.push(ch-b'0');}
         else{return Err("Invalid decimal mantissa".into());}
     }
     if digits.is_empty(){return Err("Missing digits".into());}
-    let point=point.unwrap_or(digits.len() as i32)+exp;
+    let point=point.unwrap_or(digits.len() as i64).checked_add(exp).ok_or("Decimal exponent overflow")?;
     Ok(Decimal{negative,digits,point})
 }
 fn encode_decimal(s:&str,precision:u32,max_integer:u32)->Result<Vec<i32>,String>{
     let d=parse_decimal(s)?;
     let f=(precision/4) as usize;
-    let mut out=vec![0;f+2];
+    let mut out=Vec::new();
+    out.try_reserve_exact(f+2).map_err(|_|"Insufficient memory for requested decimal precision")?;
+    out.resize(f+2,0);
     out[0]=if d.negative{-1}else{1};
     for (i,&digit) in d.digits.iter().enumerate(){
         if digit==0{continue;}
-        let exponent=d.point-1-i as i32;
+        let exponent=d.point.checked_sub(1+i as i64).ok_or("Decimal exponent overflow")?;
         if exponent>=4{return Err("Decimal magnitude too large".into());}
-        if exponent< -(precision as i32){return Err("Coordinate has nonzero digits beyond selected precision".into());}
-        let shift=(exponent+precision as i32) as u32;
-        out[1+(shift/4) as usize]+=i32::from(digit)*10_i32.pow(shift%4);
+        if exponent< -i64::from(precision){return Err("Coordinate has nonzero digits beyond selected precision".into());}
+        let shift=(exponent+i64::from(precision)) as u64;
+        out[1+(shift/4) as usize]+=i32::from(digit)*10_i32.pow((shift%4) as u32);
     }
     if out[f+1]>max_integer as i32 || (out[f+1]==max_integer as i32&&out[1..f+1].iter().any(|&v|v!=0)){
         return Err("Coordinate exceeds supported magnitude".into());
@@ -61,11 +62,13 @@ fn literal(digits:&[i32])->String{
 #[derive(Debug)]
 struct Input{re:Vec<i32>,im:Vec<i32>,scale:Vec<i32>}
 fn validate(r:&Request)->Result<Input,String>{
-    if ![32,64,96,128].contains(&r.precision)||!(1..=160).contains(&r.width)||!(1..=120).contains(&r.height)
-        ||u64::from(r.width)*u64::from(r.height)>MAX_PIXELS||!(16..=1024).contains(&r.limit)||!(1..=8).contains(&r.workers)
-        ||(r.direct&&r.verify)||((r.direct||r.verify)&&u64::from(r.width)*u64::from(r.height)>1200){
+    if r.precision<32||r.precision%32!=0||!(1..=160).contains(&r.width)||!(1..=120).contains(&r.height)
+        ||u64::from(r.width)*u64::from(r.height)>MAX_PIXELS||r.limit<16||(r.precision<=128&&r.limit>1024)||r.workers==0
+        ||(r.direct&&r.verify)||(r.precision<=128&&(r.direct||r.verify)&&u64::from(r.width)*u64::from(r.height)>1200)
+        ||(r.precision>128&&(!r.direct||r.verify||r.series||r.bla||r.local_reference)){
         return Err("Deep zoom geometry, precision or reference verification budget exceeded".into());
     }
+    process::validate_job_id(&r.job_id)?;
     let re=encode_decimal(&r.center_re,r.precision,4)?;
     let im=encode_decimal(&r.center_im,r.precision,4)?;
     let scale=encode_decimal(&r.scale,r.precision,1)?;
@@ -74,14 +77,13 @@ fn validate(r:&Request)->Result<Input,String>{
     let highest=scale[1..].iter().rposition(|&n|n!=0).ok_or("Scale must be positive")?;
     let maximum=encode_decimal("0.01",r.precision,1)?;
     let too_large=scale[1..].iter().rev().cmp(maximum[1..].iter().rev()).is_gt();
-    let too_small=if r.precision>=100{
+    let too_small=if (100..=128).contains(&r.precision){
         let minimum=encode_decimal("1e-100",r.precision,1)?;
         scale[1..].iter().rev().cmp(minimum[1..].iter().rev()).is_lt()
     }else{false};
     if scale[0]<0||highest<3||too_large||too_small{
-        return Err("Scale must be 1e-100..0.01 with at least twelve guard decimals".into());
+        return Err("Scale must be positive, <=0.01 with twelve guard decimals (legacy minimum 1e-100)".into());
     }
-    process::validate_request(&process::RunRequest{job_id:r.job_id.clone(),source:"print(0);".into(),mode:process::RunMode::Run,timeout_ms:120_000})?;
     Ok(Input{re,im,scale})
 }
 #[derive(Clone,Copy,Debug,Serialize,PartialEq,Eq)]
@@ -89,7 +91,7 @@ pub struct Tile{x:u32,y:u32,width:u32,height:u32}
 fn plan(r:&Request)->Vec<Tile>{
     // Bound per-process cost. Direct mode uses smaller tiles because fixed
     // point schoolbook multiplication is expensive inside an interpreter.
-    let side=if r.direct||r.verify{4}else{12};
+    let side=if r.precision>128{1}else if r.direct||r.verify{4}else{12};
     let mut tiles=Vec::new();
     for y in (0..r.height).step_by(side){for x in (0..r.width).step_by(side){
         tiles.push(Tile{x,y,width:(side as u32).min(r.width-x),height:(side as u32).min(r.height-y)});
@@ -139,8 +141,8 @@ fn parse_tile(report:&serde_json::Value,t:Tile,r:&Request,direct:bool)->Result<V
     let a=series(report,6)?;
     if a.len()!=t.width as usize*t.height as usize*6{return Err("Wrong deep zoom tile length".into());}
     for v in a.chunks_exact(6){
-        if !int(v[0],r.limit)||!int(v[1],3)||!int(v[2],2*r.limit)||!int(v[3],16)||!int(v[4],r.limit)||
-            v[4]%2.0!=0.0||!(-129.0..=6.01).contains(&v[5])||
+        if !int(v[0],r.limit)||!int(v[1],3)||!(v[2]>=0.0&&v[2]<=2.0*f64::from(r.limit)&&v[2].fract()==0.0)||!int(v[3],16)||!int(v[4],r.limit)||
+            v[4]%2.0!=0.0||!(-(f64::from(r.precision)+1.0)..=6.01).contains(&v[5])||
             (v[1]==3.0&&v[0]!=0.0)||(direct&&(v[1]<2.0||v[3]!=0.0||v[4]!=0.0))||
             (!direct&&v[1]==2.0)||(!r.series&&v[3]!=0.0)||(!r.bla&&v[4]!=0.0)||
             (v[1]==0.0&&v[2]+v[3]+v[4]!=(if v[0]>0.0{v[0]}else{f64::from(r.limit)})){
@@ -155,7 +157,7 @@ async fn invoke(path:PathBuf,job_id:String,source:String,token:CancellationToken
         p=mandelbrot_tiles::slots().acquire()=>p.map_err(|_|"Worker slots closed")?,
     };
     if token.is_cancelled(){return Err("Canceled".into());}
-    let result=process::execute_with_executable(path,process::RunRequest{job_id,source,mode:process::RunMode::Run,timeout_ms:120_000},token).await;
+    let result=process::execute_generated_series(path,job_id,source,token).await;
     drop(permit);result
 }
 #[derive(Clone,Serialize)]
@@ -219,7 +221,7 @@ pub async fn render_deep_zoom(app:AppHandle,state:State<'_,StudioState>,request:
     let spawn=|set:&mut JoinSet<Result<(Part,f64),String>>,tile:Tile|{
         set.spawn(execute_tile(r.clone(),input.clone(),tile,ref_data.clone(),path.clone(),batch.clone()));
     };
-    for _ in 0..r.workers.min(mandelbrot_tiles::worker_cap()){if let Some(t)=queue.next(){spawn(&mut running,t);}}
+    for _ in 0..r.workers.min(mandelbrot_tiles::host_worker_cap()){if let Some(t)=queue.next(){spawn(&mut running,t);}}
     let mut parts=Vec::with_capacity(total);let mut error=None;
     while let Some(join)=running.join_next().await{
         match join{

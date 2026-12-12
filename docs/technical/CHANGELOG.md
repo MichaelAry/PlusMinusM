@@ -48,3 +48,13 @@ PR #26 Math complex arithmetic and thread-tagged plot; [drawing protocol](../PLO
 - Added separate Studio frontend Test Lab selection tests. Native GUI discovery is via existing sidecar, not an assertion that frontend tests are native C++ tests. Verification: NOT RUN; see [VERIFICATION](VERIFICATION.md) and [coverage](../../tests/README.md).
 
 - Added 71 shared bounded application self-checks and a separate runnable Studio 5 Test Lab section; same cases under Vitest. In-process results are ephemeral and distinct from native results. Vite dev access limited to the explicit tests/studio directory in addition to its workspace. NOT RUN.
+
+## 2026-12-12 — Continuous Deep Zoom
+Studio 5 completion-driven auto zoom, exact center lock, Adaptive decimal precision, extended direct PM kernel with fixed-point error envelope, bounded progressive preview, and pause/cancel lifecycle. Legacy compatibility retained; resource ceilings and verification limitations in [Deep Zoom](../DEEP_ZOOM_ENGINE.md). NOT RUN: compilation, automated tests and desktop acceptance.
+
+The ordinary Explorer also hands off inward zoom at its binary64 navigation limit to Adaptive Deep Zoom; imported coordinates retain their original numerical precision only.
+
+Navigation-only smoke: PARTIAL, 1200 exact halvings and extended navigation invariants passed at `42aaf1dc1a7b33221db104cd99b3a5300d57a113`. Native build/render and GUI NOT RUN; see [verification](VERIFICATION.md).
+
+## Resource-driven Deep Zoom follow-up
+Removed the Adaptive 4096-digit/1024-iteration application ceilings, fixed generated-series timeout/source cap and Deep worker cap of eight. Dynamic limb sizing, iteration growth, fixed-memory color evaluation and compact native series mode; normal execution validation retained. Navigation-only smoke PARTIAL; native and GUI NOT RUN. See [Deep Zoom](../DEEP_ZOOM_ENGINE.md).

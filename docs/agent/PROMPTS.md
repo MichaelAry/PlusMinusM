@@ -22,3 +22,5 @@ The compact task index below lists open tasks and recent completed tasks. Full s
 | --- | --- | --- | --- |
 | [Настройка проектной памяти](prompts/2026/11/20261128-095654-78178c47-настройка-project-development-os-для-plusm.md) | done | `20261128-095644-98933b1e` | 2026-11-28T09:57:44Z |
 <!-- project-memory:auto:end -->
+
+| [Continuous Deep Zoom](prompts/2026/12/20261212-continuous-deep-zoom.md) | in_progress | `20261212-continuous-deep-zoom` | 2026-12-12 |

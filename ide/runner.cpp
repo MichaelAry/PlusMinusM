@@ -118,7 +118,8 @@ static std::string plotData(const std::vector<plusminus::PlotEvent>& events,
 }
 int main(int argc, char** argv) {
     const std::string mode = argc == 2 ? argv[1] : "run";
-    if (mode != "run" && mode != "compile" && mode != "profile" && mode != "trace") { std::cerr << "Usage: plusminus_runner [run|compile|profile|trace]\n"; return 2; }
+    const bool compactSeries = mode == "run-series";
+    if (!compactSeries && mode != "run" && mode != "compile" && mode != "profile" && mode != "trace") { std::cerr << "Usage: plusminus_runner [run|compile|profile|trace|run-series]\n"; return 2; }
     std::string source{std::istreambuf_iterator<char>(std::cin), {}};
     std::string code, output, vars, result, error;
     std::string phase = "compile";
@@ -140,8 +141,8 @@ int main(int argc, char** argv) {
         auto program = compileToCommands(source);
         compileMs = std::chrono::duration<double, std::milli>(Clock::now() - compilationStart).count();
         instructionCount = program.size();
-        code = listing(program);
-        if (mode == "run" || mode == "profile" || mode == "trace") {
+        if (!compactSeries) code = listing(program);
+        if (compactSeries || mode == "run" || mode == "profile" || mode == "trace") {
             phase = "runtime";
             VM vm;
             vm.profileEnabled = (mode == "profile" || mode == "trace");
@@ -161,7 +162,7 @@ int main(int argc, char** argv) {
             }
             executeMs = std::chrono::duration<double, std::milli>(Clock::now() - executionStart).count();
             output = vm.output;
-            vars = variables(vm);
+            if (!compactSeries) vars = variables(vm);
             {
                 std::lock_guard<std::mutex> lock(vm.plotMutex);
                 capturedPlots = vm.plotEvents;

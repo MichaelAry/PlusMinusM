@@ -112,10 +112,11 @@ impl TileCache {
 static CACHE: OnceLock<Mutex<TileCache>> = OnceLock::new();
 fn cache() -> &'static Mutex<TileCache> { CACHE.get_or_init(||Mutex::new(TileCache::default())) }
 static SLOTS: OnceLock<Semaphore> = OnceLock::new();
-pub(crate) fn worker_cap() -> usize {
-    std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1).clamp(1,MAX_WORKERS)
+pub(crate) fn host_worker_cap() -> usize {
+    std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1)
 }
-pub(crate) fn slots() -> &'static Semaphore { SLOTS.get_or_init(||Semaphore::new(worker_cap())) }
+pub(crate) fn worker_cap() -> usize { host_worker_cap().clamp(1,MAX_WORKERS) }
+pub(crate) fn slots() -> &'static Semaphore { SLOTS.get_or_init(||Semaphore::new(host_worker_cap())) }
 
 #[tauri::command]
 pub fn clear_mandelbrot_cache() -> Result<(), String> {

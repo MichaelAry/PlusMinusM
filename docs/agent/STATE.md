@@ -28,3 +28,5 @@ This page is a short automatically updated session index. Put durable findings i
 Studio 4 остаётся запуском по умолчанию. Приёмку Studio 5 ведите по [каноническому чек-листу](../migration/PRE_CUTOVER_VERIFICATION.md). Более широкую продуктовую аудиторию уточняйте, когда она станет существенной для решения.
 
 Техническая документация: [индекс](../technical/README.md), обязательное обновление в AGENTS.md. Известная регрессия после #32: Qt Math anchors не соответствуют enum dispatch; см. [verification ledger](../technical/VERIFICATION.md). Не считать merge доказательством приёмки.
+
+Continuous Deep Zoom: [session](sessions/2026/12/20261212-continuous-deep-zoom.md) / [prompt](prompts/2026/12/20261212-continuous-deep-zoom.md), in_progress (NOT RUN).
