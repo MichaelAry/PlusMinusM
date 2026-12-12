@@ -145,7 +145,8 @@ func dg_orbit(df_cr,df_ci,df_limit,df_ref,df_record,df_out,df_off) {
             df_guard=dg_add(dg_offset(df_bound,64),df_q8,1);
             df_h=dg_l;
             while (df_h>1 && df_bound[df_h]<1) { df_h=df_h-1; }
-            df_log=log10(df_bound[df_h])+4*(df_h-1-dg_f);
+            // One extra leading-limb unit bounds all discarded low limbs.
+            df_log=log10(df_bound[df_h]+1)+4*(df_h-1-dg_f);
             if (dg_cmpmag(df_diff,df_guard)<1 || df_log>0-6) { df_amb=1; df_done=1; }
             else { if (df_diff[0]>0) { df_escape=df_n; df_done=1; } }
         } else {

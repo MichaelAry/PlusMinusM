@@ -50,6 +50,7 @@ export function MandelbrotPanel() {
   const focus=useRef({x:.5,y:.5});
   const [selected,setSelected]=useState<ComplexPoint|null>(null),[cursor,setCursor]=useState<ComplexPoint|null>(null),[rows,setRows]=useState<OrbitRow[]>(emptyOrbit),[index,setIndex]=useState(-1),[count,setCount]=useState(0),[playing,setPlaying]=useState(false);
   const [advanced,setAdvanced]=useState(false),[research,setResearch]=useState(false),[deep,setDeep]=useState(false);
+  const [deepEntry,setDeepEntry]=useState<Viewport|null>(null);
   const [sidebar,setSidebar]=useState(true),[source,setSource]=useState(false),[revision,setRevision]=useState(0);
   const [dragView,setDragView]=useState<Viewport|null>(null);
   const rasterLane=useTiledLane(),orbitLane=useJobLane();
@@ -59,6 +60,7 @@ export function MandelbrotPanel() {
   const renderGeneration=useRef(0);
   const drag=useRef<{id:number;x:number;y:number;view:Viewport}|null>(null);
   const display=dragView??view;
+  const viewRef=useRef(view);viewRef.current=view;
 
   useEffect(()=>{
     if(advanced||research||deep)return;
@@ -194,10 +196,23 @@ export function MandelbrotPanel() {
     const el=canvas.current;if(!el)return;
     const wheel=(e:WheelEvent)=>{if(drag.current)return;
       const p=relative(e.clientX,e.clientY,view);if(!p)return;
-      e.preventDefault();focus.current={x:p.x/view.width,y:p.y/view.height};const factor=e.deltaY<0?.8:1.25;setView(v=>zoomAt(v,factor,p.x/view.width*v.width,p.y/view.height*v.height));};
+      e.preventDefault();focus.current={x:p.x/view.width,y:p.y/view.height};const factor=e.deltaY<0?.8:1.25;zoom(factor,p.x/view.width,p.y/view.height);};
     el.addEventListener("wheel",wheel,{passive:false});return()=>el.removeEventListener("wheel",wheel);
   },[advanced,research,deep,view,relative]);
-  function zoom(factor:number){setView(v=>zoomAt(v,factor,v.width/2,v.height/2));}
+  function zoom(factor:number,fx=.5,fy=.5){
+    const v=viewRef.current,x=fx*v.width,y=fy*v.height;
+    const next=zoomAt(v,factor,x,y);
+    if(next===v&&factor<1){
+      // Carry the current binary64 viewport into decimal mode rather than
+      // silently refusing the next inward zoom. Previously lost digits
+      // cannot be recovered; subsequent navigation is exact.
+      const anchor=toComplex(v,x,y),pixelScale=v.pixelScale*factor;
+      const centerRe=anchor.re-(x-v.width/2)*pixelScale;
+      const centerIm=anchor.im+(y-v.height/2)*pixelScale;
+      cancel();setDeepEntry({...v,centerRe,centerIm,pixelScale});setDeep(true);return;
+    }
+    viewRef.current=next;setView(next);
+  }
   function reset(){setView(resetView(qualities[quality][0],qualities[quality][1]));}
   function releaseDrag(){const d=drag.current;drag.current=null;setDragView(null);if(d&&canvas.current?.hasPointerCapture(d.id))canvas.current.releasePointerCapture(d.id);}
   function cancel(){++renderGeneration.current;if(pendingRaster.current!==null){clearTimeout(pendingRaster.current);pendingRaster.current=null;}rasterCancel();orbitCancel();partialRef.current=null;setPartial(null);setStatus("Cancelled");setOrbitStatus("Cancelled");setPlaying(false);releaseDrag();}
@@ -222,7 +237,7 @@ export function MandelbrotPanel() {
     const dx=e.clientX-d.x,dy=e.clientY-d.y;
     if(Math.hypot(dx,dy)>4){const r=e.currentTarget.getBoundingClientRect();const f=fit(r.width,r.height,d.view);setView(dragPan(d.view,dx/f.k,dy/f.k));}
     else{const p=relative(e.clientX,e.clientY,d.view);if(p)setSelected(toComplex(d.view,p.x,p.y));}}
-  if(deep)return <DeepZoomPanel selected={selected} initialWorkers={workers} onClose={()=>setDeep(false)}/>;
+  if(deep)return <DeepZoomPanel selected={selected} initialView={deepEntry} initialWorkers={workers} onClose={()=>{setDeep(false);setDeepEntry(null);}}/>;
   if(research)return <ResearchLab initialC={selected??{re:-0.75,im:0.1}} initialWorkers={workers} onClose={()=>setResearch(false)} onLocate={c=>{setSelected(c);setView(v=>({...v,centerRe:c.re,centerIm:c.im,pixelScale:Math.min(v.pixelScale,0.5/v.width)}));setResearch(false);}}/>;
   if(advanced)return <AdvancedRenderingPanel initialView={view} initialLimit={limit} initialWorkers={workers} onClose={()=>setAdvanced(false)}/>;
   return <div className="mb-panel">
@@ -232,7 +247,7 @@ export function MandelbrotPanel() {
       <label>Iterations <input aria-label="Maximum iterations" type="number" min={32} max={1024} step={1} key={baseLimit} defaultValue={baseLimit} onBlur={e=>{const n=e.target.valueAsNumber;if(Number.isInteger(n)&&n>=32&&n<=1024)update({maxIter:n});else e.target.value=String(baseLimit);}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/></label>
       <select aria-label="Quality" value={quality} onChange={e=>{const q=e.target.value as Quality;const next=resizeRaster(view,qualities[q][0],qualities[q][1]);if(next.width===qualities[q][0]){update({quality:q});setView(next);}}}>{Object.entries(qualities).map(([q,[w,h]])=><option key={q} value={q}>{q} {w}×{h}</option>)}</select>
       <label>Layer <select aria-label="Diagnostic layer" value={layer} onChange={e=>setLayer(e.target.value as DiagnosticLayer)}>{diagnosticLayers.map(l=><option key={l} value={l}>{layerLabels[l]}</option>)}</select></label>
-      <button onClick={()=>setRevision(n=>n+1)}>Render</button><button onClick={cancel}>Cancel</button><button onClick={()=>setSource(true)}>Source</button><button onClick={()=>{cancel();setAdvanced(true);}}>Advanced rendering</button><button onClick={()=>{cancel();setResearch(true);}}>Research lab</button><button onClick={()=>{cancel();setDeep(true);}}>Deep zoom</button><button onClick={()=>setSidebar(s=>!s)}>{sidebar?"Hide orbit":"Show orbit"}</button>
+      <button onClick={()=>setRevision(n=>n+1)}>Render</button><button onClick={cancel}>Cancel</button><button onClick={()=>setSource(true)}>Source</button><button onClick={()=>{cancel();setAdvanced(true);}}>Advanced rendering</button><button onClick={()=>{cancel();setResearch(true);}}>Research lab</button><button onClick={()=>{cancel();setDeepEntry(null);setDeep(true);}}>Deep zoom</button><button onClick={()=>setSidebar(s=>!s)}>{sidebar?"Hide orbit":"Show orbit"}</button>
     </header>
     <PerformancePanel settings={settings} limit={limit} stats={progress} layer={layer} legend={layerLegends[layer]}
       paintMs={(partial??frame)?.paintMs??0} onClearCache={()=>{void native.clearMandelbrotCache().then(()=>setRevision(n=>n+1)).catch(e=>setStatus("Error: "+String(e)));}}/>

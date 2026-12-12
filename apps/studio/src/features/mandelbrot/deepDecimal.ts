@@ -53,7 +53,7 @@ export function pixelCoordinate(r:DeepRequest,x:number,y:number):{re:string;im:s
   return {re:formatFixed(parseFixed(r.center_re,p)+s*BigInt(2*x+1-r.width)/2n,p),
     im:formatFixed(parseFixed(r.center_im,p)+s*BigInt(r.height-2*y-1)/2n,p)};
 }
-// Work at 128 decimal places before reducing to the requested precision.
+// Work with spare decimal places before reducing to the requested precision.
 // A halving that introduces an extra significant digit is NOT silently rounded.
 export function zoomRequest(r:DeepRequest,x:number,y:number,inward:boolean,choice:PrecisionChoice):DeepRequest{
   const p=choice==="extended"?Math.min(maxPrecision,Math.max(128,r.precision+32)):128,old=parseFixed(r.scale,p),next=inward?old/2n:old*2n;
@@ -88,7 +88,7 @@ export function checkedRequest(r:DeepRequest):DeepRequest{
     r.width*r.height>19200||!Number.isInteger(r.limit)||r.limit<16||r.limit>1024||
     !Number.isInteger(r.workers)||r.workers<1||r.workers>8||
     (r.direct&&r.verify)||(r.precision<=128&&(r.direct||r.verify)&&r.width*r.height>1200)||
-    (r.precision>128&&(!r.direct||r.verify||r.series||r.bla||r.local_reference)))throw Error("Invalid render budget; direct/verification require at most 1200 pixels");
+    (r.precision>128&&(!r.direct||r.verify||r.series||r.bla||r.local_reference)))throw Error("Invalid render budget or method; legacy direct/verification require at most 1200 pixels");
   validatePrecision(r.center_re,r.center_im,r.scale,r.precision);
   return r;
 }

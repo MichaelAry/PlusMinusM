@@ -51,3 +51,5 @@ PR #26 Math complex arithmetic and thread-tagged plot; [drawing protocol](../PLO
 
 ## 2026-12-12 — Continuous Deep Zoom
 Studio 5 completion-driven auto zoom, exact center lock, Adaptive decimal precision, extended direct PM kernel with fixed-point error envelope, bounded progressive preview, and pause/cancel lifecycle. Legacy compatibility retained; resource ceilings and verification limitations in [Deep Zoom](../DEEP_ZOOM_ENGINE.md). NOT RUN: compilation, automated tests and desktop acceptance.
+
+The ordinary Explorer also hands off inward zoom at its binary64 navigation limit to Adaptive Deep Zoom; imported coordinates retain their original numerical precision only.

@@ -6,7 +6,7 @@ import {DeepSurface,layers,labels,legends,type DeepLayer} from "./deepData";
 import {useDeepJobs} from "./deepJobs";
 import {paletteNames,type Palette} from "./palettes";
 import {monaco} from "../editor/monaco";
-import type {ComplexPoint} from "./viewport";
+import type {ComplexPoint,Viewport} from "./viewport";
 import "./deepZoom.css";
 
 type Draft=Omit<DeepRequest,"precision"|"width"|"height"|"limit"|"workers">&{precision:PrecisionChoice;width:string;height:string;limit:string;workers:string};
@@ -39,10 +39,10 @@ function pngData(canvas:HTMLCanvasElement):Promise<string>{
     },"image/png");
   });
 }
-export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:ComplexPoint|null;initialWorkers:number;onClose:()=>void}){
+export function DeepZoomPanel({selected,initialView,initialWorkers,onClose}:{selected:ComplexPoint|null;initialView?:Viewport|null;initialWorkers:number;onClose:()=>void}){
   const [draft,setDraft]=useState<Draft>(()=>({
-    center_re:selected?String(selected.re):"-0.743643887037151",center_im:selected?String(selected.im):"0.131825904205330",
-    scale:"1e-7",precision:"extended",width:"40",height:"30",limit:"256",workers:String(initialWorkers),
+    center_re:initialView?String(initialView.centerRe):selected?String(selected.re):"-0.743643887037151",center_im:initialView?String(initialView.centerIm):selected?String(selected.im):"0.131825904205330",
+    scale:initialView?String(initialView.pixelScale*initialView.width/40):"1e-7",precision:"extended",width:"40",height:"30",limit:"256",workers:String(initialWorkers),
     direct:false,series:true,bla:true,verify:false,local_reference:false
   }));
   const [surface,setSurface]=useState<DeepSurface|null>(null),surfaceRef=useRef<DeepSurface|null>(null);
@@ -73,7 +73,7 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
     if(previous&&!s.result)ctx.drawImage(previous,previous.width/4,previous.height/4,previous.width/2,previous.height/2,0,0,s.request.width,s.request.height);
     ctx.drawImage(s.canvas,0,0);
   },[surface,revision]);
-  function update(p:Partial<Draft>){setDraft(d=>({...d,...p}));}
+  function update(p:Partial<Draft>){stopContinuous();setDraft(d=>({...d,...p}));}
   function render(r:DeepRequest,choice:PrecisionChoice,automatic=false){
     try{
       checkedRequest(r);
@@ -90,6 +90,12 @@ export function DeepZoomPanel({selected,initialWorkers,onClose}:{selected:Comple
         }});
     }catch(e){stopContinuous();setError(String(e));}
   }
+  // The precision-limit handoff starts one render, not an unsolicited auto zoom.
+  useEffect(()=>{
+    if(!initialView)return;
+    const id=setTimeout(()=>{try{render(fromDraft(draft),"extended");}catch(e){setError(String(e));}},0);
+    return()=>clearTimeout(id);
+  },[]);
   function toggleContinuous(){
     if(continuousRef.current){stopContinuous();return;}
     try{
