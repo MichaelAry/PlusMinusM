@@ -1,5 +1,5 @@
 import type {DeepPart,DeepRequest,DeepResult} from "../../api/deepZoom";
-import {makeLut,type Palette} from "./palettes";
+import {makeLut,escapeColor,type Palette} from "./palettes";
 export const layers=["escape","method","error","series","bla"] as const;
 export type DeepLayer=typeof layers[number];
 export const labels:Record<DeepLayer,string>={escape:"Escape time",method:"Computation method",error:"Error estimate",series:"Series skips",bla:"BLA skips"};
@@ -37,11 +37,11 @@ export function accumulate(c:Counters,p:DeepPart){
 }
 const methodColors=[[73,158,111],[218,166,80],[67,133,190],[222,83,78]];
 export function colorTile(p:DeepPart,r:DeepRequest,palette:Palette,layer:DeepLayer):Uint8ClampedArray{
-  const lut=makeLut(palette,r.limit),out=new Uint8ClampedArray(p.values.length/6*4);
+  const lut=r.limit<=1024?makeLut(palette,r.limit):null,out=new Uint8ClampedArray(p.values.length/6*4);
   for(let i=0,j=0;i<p.values.length;i+=6,j+=4){
     const [n,m,,ss,bs,err]=p.values.slice(i,i+6);
     if(m===3){out.set([222,83,78,255],j);continue;}
-    if(layer==="escape"){out.set(lut.subarray(4*n,4*n+4),j);continue;}
+    if(layer==="escape"){out.set(lut?lut.subarray(4*n,4*n+4):escapeColor(palette,n,r.limit),j);continue;}
     if(layer==="method"){out.set([...methodColors[m],255],j);continue;}
     const v=Math.max(0,Math.min(1,layer==="error"?(err+r.precision)/Math.max(1,r.precision-6):layer==="series"?ss/16:bs/r.limit));
     out.set([15+225*v,18+155*v,22+45*v,255],j);

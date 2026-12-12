@@ -55,3 +55,6 @@ Studio 5 completion-driven auto zoom, exact center lock, Adaptive decimal precis
 The ordinary Explorer also hands off inward zoom at its binary64 navigation limit to Adaptive Deep Zoom; imported coordinates retain their original numerical precision only.
 
 Navigation-only smoke: PARTIAL, 1200 exact halvings and extended navigation invariants passed at `42aaf1dc1a7b33221db104cd99b3a5300d57a113`. Native build/render and GUI NOT RUN; see [verification](VERIFICATION.md).
+
+## Resource-driven Deep Zoom follow-up
+Removed the Adaptive 4096-digit/1024-iteration application ceilings, fixed generated-series timeout/source cap and Deep worker cap of eight. Dynamic limb sizing, iteration growth, fixed-memory color evaluation and compact native series mode; normal execution validation retained. Navigation-only smoke PARTIAL; native and GUI NOT RUN. See [Deep Zoom](../DEEP_ZOOM_ENGINE.md).

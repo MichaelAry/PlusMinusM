@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties,type FormEvent,type PointerEvent as ReactPointerEvent} from "react";
 import {native} from "../../api/native";
 import type {DeepRequest} from "../../api/deepZoom";
-import {checkedRequest,choosePrecision,pixelCoordinate,panRequest,zoomRequest,centerZoomRequest,extendedMethod,type PrecisionChoice} from "./deepDecimal";
+import {checkedRequest,choosePrecision,pixelCoordinate,panRequest,zoomRequest,centerZoomRequest,adaptiveRequest,type PrecisionChoice} from "./deepDecimal";
 import {DeepSurface,layers,labels,legends,type DeepLayer} from "./deepData";
 import {useDeepJobs} from "./deepJobs";
 import {paletteNames,type Palette} from "./palettes";
@@ -14,8 +14,8 @@ function toDraft(r:DeepRequest,choice:PrecisionChoice):Draft{
   return {...r,precision:choice,width:String(r.width),height:String(r.height),limit:String(r.limit),workers:String(r.workers)};
 }
 function fromDraft(d:Draft):DeepRequest{
-  return checkedRequest(extendedMethod({...d,precision:choosePrecision(d.center_re,d.center_im,d.scale,d.precision),
-    width:Number(d.width),height:Number(d.height),limit:Number(d.limit),workers:Number(d.workers)}));
+  return checkedRequest(adaptiveRequest({...d,precision:choosePrecision(d.center_re,d.center_im,d.scale,d.precision),
+    width:Number(d.width),height:Number(d.height),limit:Number(d.limit),workers:Number(d.workers)},d.precision));
 }
 function Source({onClose}:{onClose:()=>void}){
   const host=useRef<HTMLDivElement>(null),[error,setError]=useState("");
@@ -42,7 +42,7 @@ function pngData(canvas:HTMLCanvasElement):Promise<string>{
 export function DeepZoomPanel({selected,initialView,initialWorkers,onClose}:{selected:ComplexPoint|null;initialView?:Viewport|null;initialWorkers:number;onClose:()=>void}){
   const [draft,setDraft]=useState<Draft>(()=>({
     center_re:initialView?String(initialView.centerRe):selected?String(selected.re):"-0.743643887037151",center_im:initialView?String(initialView.centerIm):selected?String(selected.im):"0.131825904205330",
-    scale:initialView?String(initialView.pixelScale*initialView.width/40):"1e-7",precision:"extended",width:"40",height:"30",limit:"256",workers:String(initialWorkers),
+    scale:initialView?String(initialView.pixelScale*initialView.width/40):"1e-7",precision:"extended",width:"40",height:"30",limit:"256",workers:String(Math.max(1,initialWorkers,navigator.hardwareConcurrency||1)),
     direct:false,series:true,bla:true,verify:false,local_reference:false
   }));
   const [surface,setSurface]=useState<DeepSurface|null>(null),surfaceRef=useRef<DeepSurface|null>(null);
@@ -148,7 +148,7 @@ export function DeepZoomPanel({selected,initialView,initialWorkers,onClose}:{sel
   }
   const ready=!!surface?.result&&!job.busy;
   const r=surface?.request,c=surface?.totals,stats=surface?.result;
-  const integer=(name:string,key:"width"|"height"|"limit"|"workers",min:number,max:number)=><label>{name}<input type="number" step={1} min={min} max={max} value={draft[key]} onChange={e=>update({[key]:e.target.value})}/></label>;
+  const integer=(name:string,key:"width"|"height"|"limit"|"workers",min:number,max?:number)=><label>{name}<input type="number" step={1} min={min} max={max} value={draft[key]} onChange={e=>update({[key]:e.target.value})}/></label>;
   return <div className="dg-panel">
     <header className="dg-toolbar"><button onClick={onClose}>← Mandelbrot Explorer</button><strong>DEEP ZOOM ENGINE</strong>
       <button disabled={!r} onClick={()=>r&&navigate(Math.floor(r.width/2),Math.floor(r.height/2),false)}>−</button>
@@ -162,17 +162,17 @@ export function DeepZoomPanel({selected,initialView,initialWorkers,onClose}:{sel
         <label>Center Re<textarea rows={2} value={draft.center_re} onChange={e=>update({center_re:e.target.value})}/></label>
         <label>Center Im<textarea rows={2} value={draft.center_im} onChange={e=>update({center_im:e.target.value})}/></label>
         <label>Pixel scale<input value={draft.scale} onChange={e=>update({scale:e.target.value})}/></label>
-        <label>Decimal places<select value={draft.precision} onChange={e=>update({precision:e.target.value as PrecisionChoice})}><option value="extended">Adaptive (32–4096)</option><option value="auto">Legacy auto (32–128)</option>{[32,64,96,128].map(p=><option key={p}>{p}</option>)}</select></label>
+        <label>Decimal places<select value={draft.precision} onChange={e=>update({precision:e.target.value as PrecisionChoice})}><option value="extended">Adaptive (resource-driven)</option><option value="auto">Legacy auto (32–128)</option>{[32,64,96,128].map(p=><option key={p}>{p}</option>)}</select></label>
         <small>Input coordinates are exact decimal strings. Import from the ordinary Explorer has only its original float64 precision.</small>
         <div className="dg-presets">{[[16,12],[40,30],[80,60],[160,120]].map(([w,h])=><button type="button" key={w} onClick={()=>update({width:String(w),height:String(h)})}>{w}×{h}</button>)}</div>
-        <div className="dg-grid">{integer("Width","width",1,160)}{integer("Height","height",1,120)}{integer("Iterations","limit",16,1024)}{integer("Workers","workers",1,8)}</div>
+        <div className="dg-grid">{integer("Width","width",1,160)}{integer("Height","height",1,120)}{integer("Iterations","limit",16,draft.precision==="extended"?undefined:1024)}{integer("Workers","workers",1)}</div>
         <strong>COMPUTATION METHOD</strong>
         <label className="dg-check"><input type="checkbox" checked={draft.direct} onChange={e=>update({direct:e.target.checked,verify:e.target.checked?false:draft.verify})}/>Direct high-precision reference</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.series} onChange={e=>update({series:e.target.checked})}/>Quadratic series prefix</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.bla} onChange={e=>update({bla:e.target.checked})}/>Two-step BLA</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.local_reference} onChange={e=>update({local_reference:e.target.checked})}/>Tile-local reference (rebase)</label>
         <label className="dg-check"><input type="checkbox" disabled={draft.direct} checked={draft.verify} onChange={e=>update({verify:e.target.checked})}/>Compare every pixel with direct mode</label>
-        <small>Legacy direct and verification are limited to 1200 pixels. Extended precision forces direct computation; use small images. Red points are uncertain, not classified as interior. Local references cost extra high-precision work.</small>
+        <small>Legacy direct and verification are limited to 1200 pixels. Adaptive zoom grows precision and iteration count; deep frames have no fixed timeout. Extended precision forces direct computation; use small images. Workers are clamped to available CPU capacity. Red points are uncertain, not classified as interior. Local references cost extra high-precision work.</small>
         <div className="dg-presets"><button type="button" onClick={()=>update({center_re:"-2",center_im:"0",scale:"1e-30",precision:"auto",width:"16",height:"12",limit:"32",verify:true,direct:false,local_reference:false})}>Boundary test 10⁻³⁰</button><button type="button" onClick={()=>update({center_re:"-2",center_im:"0",scale:"1e-100",precision:"auto",width:"16",height:"12",limit:"16",verify:false,direct:false,local_reference:false})}>Precision test 10⁻¹⁰⁰</button></div>
         <div className="dg-presets"><button type="submit">{job.busy?"Restart":"Render"}</button><button type="button" disabled={!job.busy&&!continuous} onClick={()=>{stopContinuous();job.cancel();}}>Cancel</button></div>
       </form>

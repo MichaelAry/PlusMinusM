@@ -14,7 +14,9 @@ dg_b = 10000;
 dg_l = dg_f+1;
 dg_q = 1;
 dg_j = 0;
-while (dg_j < dg_f) { dg_q = dg_q/dg_b; dg_j=dg_j+1; }
+// Extended direct arithmetic uses integer limbs for q and its error envelope.
+if (dg_f<33) { while (dg_j < dg_f) { dg_q = dg_q/dg_b; dg_j=dg_j+1; } }
+else { dg_q=0; }
 
 func dg_zero() { dz_a[dg_l+1]; return dz_a; }
 func dg_copy(dc_a) {
@@ -125,12 +127,11 @@ func dg_orbit(df_cr,df_ci,df_limit,df_ref,df_record,df_out,df_off) {
         df_r=df_nr; df_i=df_ni;
         df_r2=dg_mul(df_r,df_r); df_i2=dg_mul(df_i,df_i);
         df_n=df_n+1;
-        df_re=dg_real(df_r); df_im=dg_real(df_i); df_m=hypot(df_re,df_im);
+        if (dg_f<33) { df_re=dg_real(df_r); df_im=dg_real(df_i); df_m=hypot(df_re,df_im); }
         // Compare the squared norm in fixed-point before converting the
         // small difference, avoiding loss of significance near radius two.
         df_diff=dg_add(dg_add(df_r2,df_i2,1),df_four,0-1);
-        df_gap=dg_real(df_diff);
-        df_margin=(2*df_m+df_e)*df_e+8*dg_q;
+        if (dg_f<33) { df_gap=dg_real(df_diff); df_margin=(2*df_m+df_e)*df_e+8*dg_q; }
         if (df_record) {
             df_ref[4*df_n]=df_n; df_ref[4*df_n+1]=df_re; df_ref[4*df_n+2]=df_im;
             df_ref[4*df_n+3]=df_e;
