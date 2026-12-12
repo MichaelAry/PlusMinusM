@@ -90,3 +90,5 @@ Studio 5 application self-checks: 71 shared cases in `tests/studio/studioChecks.
 
 ### 2026-12-12 — Continuous Deep Zoom
 IMPLEMENTED / NOT RUN: connector-only source and documentation change. No local Tauri/C++/TS build, automated test execution, benchmark, or manual desktop evidence. Existing test files untouched. Validate legacy tests, repeated center-locked zoom, pause/cancel/unmount, extended direct precision and uncertainty, tile transport, and completed PNG export before acceptance.
+
+Navigation-only evidence at `42aaf1dc1a7b33221db104cd99b3a5300d57a113`: isolated V8 harness using retrieved deepDecimal.ts with type annotations removed; 1200 consecutive exact center-locked halvings passed (final precision 1216), legacy limit retained, adaptive transition to direct, distinct deep pixels, numeric pan round trip and anchored zoom passed. This is not a TypeScript compiler or native-renderer test. Full build/PM/UI tests remain NOT RUN (sandbox cannot resolve github.com to clone the repository).
