@@ -4,7 +4,7 @@
 
 ## 1. Нативный runner
 
-[ide/runner.cpp](../../ide/runner.cpp). CLI plusminus_runner [run|compile|profile|trace]; без mode — run. Одна программа в stdin до EOF. Stdout — ровно один JSON объект с переводом строки; print пишет в поле output, а не произвольные строки в stdout. Exit 0/ok=true, 1/ok=false — compile/runtime error, 2 — неверный mode/usage; crash, timeout и нарушенный JSON — transport failure. Не смешивать с native test CLI.
+[src/cli/runner.cpp](../../src/cli/runner.cpp). CLI plusminus_runner [run|compile|profile|trace]; без mode — run. Одна программа в stdin до EOF. Stdout — ровно один JSON объект с переводом строки; print пишет в поле output, а не произвольные строки в stdout. Exit 0/ok=true, 1/ok=false — compile/runtime error, 2 — неверный mode/usage; crash, timeout и нарушенный JSON — transport failure. Не смешивать с native test CLI.
 
 | Поле | Тип и назначение |
 |---|---|
@@ -101,3 +101,7 @@ These are layer-specific caps, not a universal VM memory/thread/instruction quot
 Source path must be workspace-relative, appropriate extension, canonical parent/target under root; optimistic expected digest and process-local serialized write. Symlink checks reduce escape risk but do not claim perfect TOCTOU protection. Native dialogs authorize selected plot paths/export destinations; not a generic arbitrary write interface. New path for history export must not already exist. PNG and CSV scientific exporters validate bounded payload, native save dialog and temporary file. Do not mix legacy and v5 DB. See [Studio architecture](STUDIO.md).
 
 Child binaries selected only plusminus_runner or plusminus_native_tests from trusted sidecars/developer paths. Unix process group, Windows taskkill /T /F best-effort cleanup; no guaranteed adversarial sandbox. Cancellation means stop requested/terminal outcome, not successful native report. Never grant unrestricted shell/network/fs from frontend. For untrusted source use OS-level sandbox/permissions and resource quotas outside this application. No network service or persistent VM protocol.
+
+### Сводка запусков Studio 5
+
+В IPC recent_runs необязательный флаг summaries управляет выборкой history::query_runs. При true список History запрашивает только метаданные, без чтения, разбора JSON и передачи поля details. В TypeScript HistoryRow.details опционально. Без флага или при false сохраняется полный ответ. Схема SQLite, границы limit от 1 до 1000, запись отчётов и полный экспорт CSV/JSON не изменены.

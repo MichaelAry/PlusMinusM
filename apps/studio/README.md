@@ -1,16 +1,15 @@
 # PlusMinus Studio 5
 
 Studio 5 is the Tauri 2 / Rust desktop workbench with React, TypeScript,
-Monaco and Dockview. It runs the same C++ interpreter and portable native
-tests as Qt Studio 4. The repository's default `Start-PlusMinus` launchers
-start [Studio 4](../../ide/README.md). Stage 3 desktop acceptance targets
-Windows and Linux x64. [Acceptance and rollback](../../docs/migration/STAGE3_WINDOWS_LINUX.md).
+Monaco and Dockview. It uses the C++ interpreter and native tests under the
+repository's standard `Start-PlusMinus` launchers.
 
 ## Start from a checkout
 
 | Platform | Launch | Preflight | Skip system tool installation |
 |---|---|---|---|
 | Windows x64 | Double-click [Start-PlusMinus-Studio5.cmd](../../Start-PlusMinus-Studio5.cmd) | `.\Start-PlusMinus-Studio5.cmd -Check` | `-NoInstall` |
+| macOS | [Start-PlusMinus.command](../../Start-PlusMinus.command) | Install Xcode Command Line Tools, CMake, Python 3, Node 22.12+/npm and stable Rust/Cargo | Manual prerequisites |
 | Linux x64 | `bash ./Start-PlusMinus-Studio5.sh` or the trusted [desktop shortcut](../../Start-PlusMinus-Studio5.desktop) | `bash ./Start-PlusMinus-Studio5.sh --check` | `--no-install` |
 
 Preflight reports missing prerequisites without building. A normal launch
@@ -108,20 +107,24 @@ save your changes to a different path. [Shared examples and controls](../../docs
 
 ### Mandelbrot Explorer
 
-Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. The canonical PlusMinus source, raster palette, camera, selected orbit, and playback are described in the [Explorer guide](../../docs/MANDELBROT_EXPLORER.md). Expand **Performance** to configure bounded tile workers, iteration continuation, exact cache, symmetry and diagnostic maps; see [High Performance Mandelbrot](../../docs/HIGH_PERFORMANCE_MANDELBROT.md). Studio 4 remains the default launcher.
+Open **Ctrl+Shift+P → Open Mandelbrot Explorer** or its activity rail icon. The canonical PlusMinus source, raster palette, camera, selected orbit, and playback are described in the [Explorer guide](../../docs/MANDELBROT_EXPLORER.md). Expand **Performance** to configure bounded tile workers, iteration continuation, exact cache, symmetry and diagnostic maps; see [High Performance Mandelbrot](../../docs/HIGH_PERFORMANCE_MANDELBROT.md).
 
 ## Local data and limits
 
 - History uses `~/.plusminus/studio-v5.db`. On first history initialization,
   the legacy `studio.db` is opened read-only for SQLite Backup API migration.
   Source tests use a separate `user_tests-v5.json` copy.
-- [Qt settings exporter](../../scripts/export-studio4-settings.py) reads
-  portable QSettings values. Qt window geometry and Dockview layout have
-  different formats.
+- Studio 5 stores its window layout in Dockview.
 - Source files are limited to 2 MiB and one runner request to 1 MiB of
   UTF-8 source. Rust caps native output and manages cancellation with
   Linux process groups and Windows `taskkill /T /F` on a best-effort basis.
   [IPC contract](../../docs/migration/IPC_CONTRACT.md).
+
+### 3D Fractal Explorer
+
+Open **Mandelbrot Explorer → 3D Fractal Explorer** to explore Mandelbulb, Quaternion Julia, Mandelbox, Menger sponge and Shimanski Fractal. Shimanski Fractal exposes depth and twist controls.
+Drag to orbit, right-drag to pan and scroll to zoom. Change the power or Julia parameters to generate a new shape.
+The GPU shows a coarse preview and renders detail in tiles. Enable **Color by CPU worker** to see how individual threads calculate and color tiles. See the [rendering guide](../../docs/technical/SCIENTIFIC.md#11-объёмные-фракталы-с-рендером-по-тайлам).
 
 ### Advanced Mandelbrot rendering
 

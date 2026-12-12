@@ -6,7 +6,8 @@ description = "PlusMinus language research desktop workbench"
 
 [lib]
 name = "plusminus_studio_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# Desktop binaries link the Rust library directly.
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

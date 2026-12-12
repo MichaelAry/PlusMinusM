@@ -9,12 +9,11 @@ on:
       - 'scripts/verify-native-isolation.mjs'
       - 'scripts/smoke-packaged-linux.sh'
       - 'scripts/smoke-packaged-windows.ps1'
-      - 'scripts/check-qt-native-parity.py'
       - 'docs/migration/**'
       - '.github/workflows/studio5.yml'
       - 'src/**'
       - 'include/**'
-      - 'ide/runner.cpp'
+      - 'Start-PlusMinus*'
       - 'tests/**'
       - 'CMakeLists.txt'
       - 'examples/mandelbrot_interactive.pm'
@@ -30,12 +29,11 @@ on:
       - 'scripts/verify-native-isolation.mjs'
       - 'scripts/smoke-packaged-linux.sh'
       - 'scripts/smoke-packaged-windows.ps1'
-      - 'scripts/check-qt-native-parity.py'
       - 'docs/migration/**'
       - '.github/workflows/studio5.yml'
       - 'src/**'
       - 'include/**'
-      - 'ide/runner.cpp'
+      - 'Start-PlusMinus*'
       - 'tests/**'
       - 'CMakeLists.txt'
       - 'examples/mandelbrot_interactive.pm'
@@ -74,16 +72,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The raster feature deliberately changes the shared VM/runner.
-      # Keep the Studio 4 client and default launcher frozen to the feature base;
-      # verify shared-engine compatibility through the real native and Qt tests below.
-      - name: Verify Studio 4 client remains unchanged
-        shell: bash
-        run: |
-          git fetch --no-tags origin 6643decee69fe97b67b4f098fff9126a4e7dc595 --depth=1
-          git diff --exit-code 6643decee69fe97b67b4f098fff9126a4e7dc595 HEAD -- \
-            ide/ launch.py .github/workflows/desktop.yml ':(exclude)ide/runner.cpp'
-
       - name: Install Linux Tauri prerequisites
         if: runner.os == 'Linux'
         run: |
@@ -104,10 +92,14 @@ jobs:
         with:
           workspaces: 'apps/studio/src-tauri -> target'
 
-      - name: Configure original C++ project
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure C++ project
         run: cmake -S . -B build/studio5 -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build original C++ binaries
+      - name: Build C++ binaries
         run: cmake --build build/studio5 --config Release --parallel 2
 
       - name: Native C++ smoke and quick suite
@@ -121,13 +113,6 @@ jobs:
 
       - name: Smoke native C++ process protocol
         run: node scripts/smoke-native.mjs --build-dir build/studio5
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Compare Qt execution adapter against native C++ reports
-        run: python scripts/check-qt-native-parity.py --build-dir build/studio5
 
       - name: Install frontend dependencies
         working-directory: apps/studio

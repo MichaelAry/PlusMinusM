@@ -26,7 +26,13 @@ export interface RunnerMetrics {
   opcode_hits: Record<string, number>;
 }
 
+export type PlotEvent = {thread: number; x: number; y: number} & (
+  {kind: "point" | "dot"} | {kind: "line"; x2: number; y2: number}
+);
+export interface ThreadPlot { events: PlotEvent[]; threads: number; truncated: boolean }
+
 export interface RunnerReport {
+  plot?: ThreadPlot;
   ok: boolean;
   output: string;
   result: string;

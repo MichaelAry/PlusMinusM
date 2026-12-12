@@ -1,6 +1,6 @@
 # Справочник байткода
 
-Источники: [bytecode.hpp](../../include/plusminus/bytecode.hpp), [expressions](../../src/compiler/expressions.cpp), [statements](../../src/compiler/statements.cpp), [executor](../../src/vm/executor.cpp), [runner listing](../../ide/runner.cpp).
+Источники: [bytecode.hpp](../../include/plusminus/bytecode.hpp), [expressions](../../src/compiler/expressions.cpp), [statements](../../src/compiler/statements.cpp), [executor](../../src/vm/executor.cpp), [runner listing](../../src/cli/runner.cpp).
 
 ## Формат
 
@@ -72,7 +72,7 @@ The implicit zero-return path is emitted even when explicit return makes it unre
 
 1. Preserve stack effects, evaluation order, dynamic scope, types and target addressing.
 2. VM::prepare validates opcode, nonnegative argument counts, jump target 0..size, function entry within program. Runtime checks operand stack relative to frame base. It is not a full data-flow verifier; it does not prove all branch stacks or valid return paths.
-3. New or renamed opcode affects enum/OpcodeCount, compiler, executor switch, runner opcode() and listing, Qt flow_analysis/highlighting/language navigation, Studio 5 model/graphs and editor diagnostics/completion, profile/trace output, tests and docs. Review all affected consumers rather than assume only C++ matters.
+3. New or renamed opcode affects enum/OpcodeCount, compiler, executor switch, runner opcode() and listing, Studio 5 model/graphs and editor diagnostics/completion, profile/trace output, tests and docs. Review all affected consumers rather than assume only C++ matters.
 4. Optimizer must preserve source-observable behavior including side effects, eager &&, exceptions, NaN/Inf/signed zero, shared array aliasing and concurrency. Keep debug mapping if instruction addresses change. Do not insert hidden semantics into listing.
 5. No optimization pass, superinstruction set, AST IR or bytecode binary format currently implemented. PreparedInstruction is execution metadata, not a second language.
 

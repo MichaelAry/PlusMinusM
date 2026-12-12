@@ -2,7 +2,7 @@
 //! is never modified. Studio 5 uses a copy with optimistic concurrency.
 use serde::{Serialize,Deserialize};
 use sha2::{Digest,Sha256};
-use std::{fs,io::Write,path::{Path,PathBuf}};
+use std::{fs,io::Write,path::PathBuf};
 use tauri_plugin_dialog::DialogExt;
 use tauri::AppHandle;
 

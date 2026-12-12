@@ -3,7 +3,6 @@ use crate::{history::{self,NativeResult},process,StudioState};
 use serde::{Deserialize,Serialize};
 use std::{collections::HashSet,process::Stdio,time::{Duration,Instant},sync::{Arc,LazyLock}};
 use tauri::{AppHandle,State,Manager,ipc::Channel};
-use std::sync::atomic::Ordering;
 use tokio::{process::Command,task::JoinSet,sync::Semaphore};
 use tokio_util::sync::CancellationToken;
 

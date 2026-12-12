@@ -41,7 +41,7 @@ export interface HistoryRow {
   ok: boolean;
   elapsed_ms: number;
   source_hash: string;
-  details: unknown;
+  details?: unknown;
 }
 export interface HistoryOverview {
   counts: { runs: number; native_sessions: number; native_results: number; native_baseline: number };
@@ -96,7 +96,7 @@ export const parity = {
   },
   cancel: (jobId: string) => invoke<boolean>("cancel_run", { jobId }),
   overview: () => invoke<HistoryOverview>("history_overview"),
-  runs: (limit = 150) => invoke<HistoryRow[]>("recent_runs", { limit }),
+  runs: (limit = 150) => invoke<HistoryRow[]>("recent_runs", { limit, summaries: true }),
   sessions: (limit = 50) => invoke<Session[]>("native_sessions", { limit }),
   results: (sessionId: number) => invoke<NativeResult[]>("session_results", { sessionId }),
   setBaseline: (sessionId: number) => invoke<void>("set_native_baseline", { sessionId }),

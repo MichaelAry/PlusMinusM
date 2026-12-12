@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useStudio } from "../../model/studio";
 import { formatMetric, renderOutput } from "./present";
 import type { RunResponse } from "../../api/contracts";
 import { TraceReplay } from "./TraceReplay";
 
-type View = "output" | "diagnostics" | "metrics" | "bytecode" | "trace";
+const Drawing = lazy(() => import("./Drawing"));
+
+type View = "drawing" | "output" | "diagnostics" | "metrics" | "bytecode" | "trace";
 
 export function OutputPane() {
   const [view, setView] = useState<View>("output");
@@ -28,9 +30,9 @@ function OutputContents({ view, setView, response, transportError, runningJob }:
   return (
     <div className="output-pane">
       <nav className="result-tabs" aria-label="Result views">
-        {(["output", "diagnostics", "metrics", "bytecode", "trace"] as View[]).map((item) =>
+        {(["output", "drawing", "diagnostics", "metrics", "bytecode", "trace"] as View[]).map((item) =>
           <button key={item} className={view === item ? "active" : ""} onClick={() => setView(item)}>
-            {item.toUpperCase()}
+            {item.toUpperCase()}{item === "drawing" && report?.plot?.events.length ? " •" : ""}
           </button>
         )}
       </nav>
@@ -40,7 +42,10 @@ function OutputContents({ view, setView, response, transportError, runningJob }:
           Execution finished, but history was not saved: {response.history_error}
         </div>}
         {runningJob && <div className="muted-note">Executing native process…</div>}
-        {!report && !runningJob && !transportError && <div className="empty-state">Run a PlusMinus program to see native output and metrics.</div>}
+        {view !== "drawing" && !report && !runningJob && !transportError && <div className="empty-state">Run a PlusMinus program to see native output and metrics.</div>}
+        {view === "drawing" && (report?.plot?.events.length ?
+          <Suspense fallback="Loading drawing…"><Drawing key={response?.job_id} plot={report.plot}/></Suspense> :
+          <div className="muted-note">Run examples/mandelbrot.pm or use plot, point and line in your program.</div>)}
         {report && view === "output" && <pre>{renderOutput(report)}</pre>}
         {report && view === "diagnostics" && (
           <div>

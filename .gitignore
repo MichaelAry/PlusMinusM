@@ -364,7 +364,7 @@ FodyWeavers.xsd
 # Portable desktop output
 /dist/
 /release/
-/build/pyinstaller/
+/ide/build/
 /*.spec
 /.venv/
 

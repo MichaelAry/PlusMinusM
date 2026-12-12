@@ -76,7 +76,6 @@ pub fn resolve_native(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
         roots.extend([
             repo.join("build/studio5"), repo.join("build/studio5/Release"),
             repo.join("build"), repo.join("build/Release"),
-            repo.join("ide/build"), repo.join("ide/build/Release"),
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries"),
         ]);
     }

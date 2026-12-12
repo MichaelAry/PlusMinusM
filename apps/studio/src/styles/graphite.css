@@ -108,3 +108,11 @@ kbd { font-family: inherit; font-size: 10px; opacity: .52; margin-left: 4px; }
 .trace-event span:first-child{width:55px;color:#8c99a4}
 .trace-event strong{color:#d8e1e9;min-width:105px}
 .trace-event.active,.trace-event:hover{background:#323d46}
+.result-tabs { overflow-x:auto; flex-shrink:0 }
+.thread-plot { display:flex; flex-direction:column; gap:6px; height:100%; min-height:270px; font-size:11px; color:#b5c3d1 }
+.thread-plot canvas { flex:1; min-height:140px; width:100%; background:#0b1017; border:1px solid #303943 }
+.thread-plot div { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
+.thread-plot input { flex:1; min-width:90px }
+.thread-plot button,.thread-plot select { background:#1b222a; border:1px solid #343e4a; color:inherit; border-radius:4px; padding:4px 7px }
+.thread-plot button[aria-pressed=true] { border-color:currentColor }
+.thread-legend { max-height:62px; overflow:auto }

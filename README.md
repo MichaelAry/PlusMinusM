@@ -8,7 +8,7 @@ editor, native C++ test lab, notebooks and execution analysis.
 ## Technical documentation
 
 Start with the [complete technical reference](docs/technical/README.md):
-language, bytecode, C++ core, both Studio editions, protocols, scientific
+language, bytecode, C++ core, Studio, protocols, scientific
 computing, build, verification and agent workflow. [AGENTS.md](AGENTS.md)
 requires documentation updates in the same change/PR. Consult the
 [verification ledger](docs/technical/VERIFICATION.md) for measured evidence
@@ -16,27 +16,19 @@ and known regressions; merged implementation does not imply full acceptance.
 
 ## Choose a desktop launcher
 
-| Edition | Windows | Linux | macOS |
-|---|---|---|---|
-| **Studio 4** (default, Qt/PySide6) | [Start-PlusMinus.cmd](Start-PlusMinus.cmd) | [Start-PlusMinus.desktop](Start-PlusMinus.desktop) or `bash ./Start-PlusMinus.sh` | [Start-PlusMinus.command](Start-PlusMinus.command) |
-| **Studio 5** (Tauri, parallel x64 candidate) | [Start-PlusMinus-Studio5.cmd](Start-PlusMinus-Studio5.cmd) | [Start-PlusMinus-Studio5.desktop](Start-PlusMinus-Studio5.desktop) or `bash ./Start-PlusMinus-Studio5.sh` | Intel build in CI |
+PlusMinus Studio uses Tauri. Launch it from a complete checkout.
 
-Run the source launchers from a complete checkout. Linux file managers may
-require marking the desktop shortcut as trusted. See platform prerequisites,
-preflight and packaging in the [Studio 4 guide](ide/README.md) and
-[Studio 5 guide](apps/studio/README.md).
+| Platform | Start | Check prerequisites |
+|---|---|---|
+| Windows x64 | [Start-PlusMinus.cmd](Start-PlusMinus.cmd) | `Start-PlusMinus.cmd -Check` |
+| Linux x64 | `bash ./Start-PlusMinus.sh` or the trusted [desktop shortcut](Start-PlusMinus.desktop) | `bash ./Start-PlusMinus.sh --check` |
+| macOS | [Start-PlusMinus.command](Start-PlusMinus.command) | Install the prerequisites in the [Studio guide](apps/studio/README.md) |
 
-Studio 4 launchers build the C++ executables and prepare a local Python
-environment. Studio 5 launchers prepare native and frontend build dependencies,
-build both C++ sidecars and start the Tauri development app. To check system
-prerequisites without installing or building, use `python launch.py --check`,
-`.\Start-PlusMinus-Studio5.cmd -Check` in PowerShell, or
-`bash ./Start-PlusMinus-Studio5.sh --check` on Linux.
-
-Portable Studio 4 bundles are built by the [desktop workflow](.github/workflows/desktop.yml).
-Published tagged builds, when available, are listed on [GitHub Releases](https://github.com/MichaelAry/PlusMinus/releases).
-Studio 5 package smoke checks and desktop acceptance criteria are in the
-[Windows/Linux migration status](docs/migration/STAGE3_WINDOWS_LINUX.md).
+The Windows and Linux launchers can install prerequisites. On macOS, install
+them before starting. All source launchers build and stage the C++ executables
+and launch the Tauri development app. The `Start-PlusMinus-Studio5` shortcuts
+also work. See the [Studio guide](apps/studio/README.md) and
+[GitHub Releases](https://github.com/MichaelAry/PlusMinus/releases).
 
 ## Workbench
 
@@ -51,17 +43,14 @@ Studio 5 package smoke checks and desktop acceptance criteria are in the
 | Mandelbrot Explorer (Studio 5) | Explore escape-time rasters and orbits computed by the PlusMinus VM; see [guide](docs/MANDELBROT_EXPLORER.md). |
 | Plot Editor | Graph formulas and point tables, adjust parameters, zoom and pan, fit visible data, and save `.pmplot` documents. |
 
-Studio 4 samples its C++ child processes for resource measurements. Studio 5's
-Resources panel samples the Rust backend process. Both receive VM metrics from
+The Resources panel samples the Rust backend process. VM metrics come from
 the native runner. Child processes have timeouts and share the user's OS
 privileges. Use a separate OS sandbox for untrusted source.
 
 ## Formulas and program drawing
 
-- **Plot Editor.** Open **View → Plot Editor** in Studio 4. In Studio 5,
-  choose **Plot Editor** in the activity rail or command palette, or use
-  **Open Plot** to pick a document. Both use the same UTF-8 `.pmplot` v1
-  format. [Try the examples](docs/plot-examples/README.md) or see the
+- **Plot Editor.** Choose **Plot Editor** in the activity rail or command palette, or use
+  **Open Plot** to pick a document. Documents use the UTF-8 `.pmplot` v1 format. [Try the examples](docs/plot-examples/README.md) or see the
   [format and editor guide](docs/PLOT_EDITOR_PLAN.md).
 - **Drawing from PlusMinus code.** In a `.pm` program, `plot(x, y)` adds
   a point to the calling VM thread's curve, `point(x, y)` adds a dot,
@@ -106,10 +95,9 @@ The compiler lives in [src/compiler](src/compiler), the VM and Math
 library in [src/vm](src/vm), and the C++ API in
 [include/plusminus](include/plusminus). The root build produces the
 `plusminus_core` static library and links it into `plusminus_runner`.
-[Parser.h](Parser.h) forwards the legacy includes. The Qt launcher uses
-[ide/CMakeLists.txt](ide/CMakeLists.txt) to keep the `ide/build` layout.
+[Parser.h](Parser.h) forwards the legacy includes. The CLI lives in [src/cli/runner.cpp](src/cli/runner.cpp).
 
-## Studio 5 migration reference
+## Studio 5 and historical migration records
 
 - [Feature parity and evidence](docs/migration/FEATURE_PARITY.md)
 - [Runner and Tauri IPC contract](docs/migration/IPC_CONTRACT.md)
